@@ -1,0 +1,329 @@
+/* ==========================================================================
+   Quantbot: global styles and design tokens
+
+   Colours and type come from the brand sheet. Its type sizes are in pt and
+   map to CSS at 4px/pt (23pt → 92px, 14pt → 56px, …). Fluid values scale
+   between a 375px and a 1440px viewport and equal the mockup at 1440px.
+
+   Text styles trim their line boxes to cap height and baseline
+   (`text-box`), the way the mockup was measured, so spacing tokens are
+   the gaps measured in it: 80px between sections, 62px inside them.
+   ========================================================================== */
+
+:root {
+  /* Brand palette */
+  --color-white: #ffffff;
+  --color-green-light: #c3ddae;
+  --color-green: #61a244;
+  --color-navy-deep: #091722;
+  --color-navy: #0e202e;
+  --color-blue: #1b2d5b;
+
+  /* Roles */
+  --color-page: var(--color-navy);
+  --color-surface: var(--color-navy-deep);
+  --color-text: var(--color-white);
+  --color-heading: var(--color-green-light);
+  --color-accent: var(--color-green);
+  --color-node: var(--color-blue);
+
+  /* Type: Miranda Sans, loaded by <Font> in BaseLayout */
+  --font-sans: var(--font-miranda-sans), sans-serif;
+  --fs-display: clamp(2.5rem, 1.356rem + 4.883vw, 5.75rem);
+  /* 40 → 92 */
+  --fs-heading: clamp(2rem, 1.472rem + 2.254vw, 3.5rem);
+  /* 32 → 56 */
+  --fs-subhead: clamp(1.5rem, 1.324rem + 0.751vw, 2rem);
+  /* 24 → 32 */
+  --fs-body: clamp(1.125rem, 0.993rem + 0.563vw, 1.5rem);
+  /* 18 → 24 */
+  --fs-small: clamp(1rem, 0.912rem + 0.376vw, 1.25rem);
+  /* 16 → 20 */
+  --tracking-tight: -0.025em;
+  --tracking-snug: -0.01em;
+
+  /* Layout */
+  --container: 83.75rem;
+  /* 1340px */
+  --gutter: clamp(1.25rem, 0.59rem + 2.817vw, 3.125rem);
+  /* 20 → 50 */
+  --space-section: clamp(3rem, 2.296rem + 3.005vw, 5rem);
+  /* 48 → 80 */
+  --space-stack: clamp(2.25rem, 1.678rem + 2.441vw, 3.875rem);
+  /* 36 → 62 */
+  --space-panel-x: clamp(1.25rem, 0.59rem + 2.817vw, 3.125rem);
+  /* 20 → 50 */
+  --space-card: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem);
+  /* 24 → 40 */
+  --radius-panel: clamp(1.75rem, 1.266rem + 2.066vw, 3.125rem);
+  /* 28 → 50 */
+  --radius-card: clamp(1.25rem, 0.942rem + 1.315vw, 2.125rem);
+  /* 20 → 34 */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* arrivals: quick start, long settle */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* opening and closing */
+  --ease-sweep: cubic-bezier(0.5, 0, 0.75, 1);
+  /* close to an ease-in: slow start, short soft landing */
+  --duration-button: 0.25s;
+  /* the buttons' sweep */
+  --duration-hover: 0.2s;
+  /* underlines, photo fades, the office names' drop */
+  --duration-accordion: 0.35s;
+  /* menus */
+  --duration-reveal: 0.9s;
+}
+
+/* --- Reset ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  background-color: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-snug);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Decorative layers may bleed past the viewport; never scroll sideways. */
+  overflow-x: clip;
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-green-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* --- Text styles (named after the brand sheet) ---------------------------- */
+
+/* Title Top Headline: 23pt SemiBold, 24pt leading, -25 tracking */
+.t-display {
+  font-size: var(--fs-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+  text-box: trim-both cap alphabetic;
+}
+
+/* Title Section Headline: 14pt SemiBold, -10 tracking */
+.t-heading {
+  font-size: var(--fs-heading);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-snug);
+  text-box: trim-both cap alphabetic;
+}
+
+/* Subhead: 8pt SemiBold, -25 tracking */
+.t-subhead {
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+  text-box: trim-both cap alphabetic;
+}
+
+/* Body Text: 6pt Regular, -10 tracking */
+.t-body {
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: var(--tracking-snug);
+  text-box: trim-both cap alphabetic;
+}
+
+/* Navigation & Footer: 5pt Medium, 0 tracking */
+.t-small {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+/* --- Layout helpers ------------------------------------------------------- */
+
+/* Top-level page sections sit 80px apart, the rhythm used throughout the design. */
+main>*+* {
+  margin-block-start: var(--space-section);
+}
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+/* Dark rounded block used by "Firm at a glance", "Our Platform", "Our Offices". */
+.panel {
+  padding: var(--space-section) var(--space-panel-x);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-surface);
+}
+
+.list-reset {
+  padding: 0;
+  list-style: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Reveal on scroll ------------------------------------------------------- */
+
+/* Elements marked `data-reveal` fade in and rise into place the first time
+   they scroll into view: src/scripts/reveal.ts marks them `data-revealed`.
+   They only start hidden on screens, with scripts running, for readers who
+   haven't asked for less motion. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-js] [data-reveal] {
+    transition:
+      opacity var(--duration-reveal) var(--ease-out) var(--reveal-delay, 0s),
+      translate var(--duration-reveal) var(--ease-out) var(--reveal-delay, 0s);
+    /* Firefox would otherwise keep a rising element still on screen by
+       scrolling the page with it, a 1rem drift after each jump. */
+    overflow-anchor: none;
+  }
+
+  :root[data-js] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+
+  /* If the script never gets to run, show everything after 3 seconds. */
+  :root[data-js]:not([data-reveal-ready]) [data-reveal] {
+    animation: reveal-failsafe 0s 3s forwards;
+  }
+}
+
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* --- Link underline ----------------------------------------------------------- */
+
+/* An underline that draws in from the left while its link is hovered or
+   focused, then carries on out to the right. Put the class on inline text:
+   the link itself, or a span inside it. The line takes the text colour and
+   wraps with the text; the link to the current page keeps it.
+
+   It sits `--underline-offset` below the baseline. An inline box's background
+   reaches the font's descent (0.24em), and the padding adds the rest.
+
+   A `transition` set on the same element replaces the one here: list
+   `background-size` in it as well, or the line appears without drawing in. */
+.link-underline {
+  padding-bottom: calc(var(--underline-offset, 0.55em) - 0.24em + 1px);
+  background: linear-gradient(currentColor 0 0) no-repeat 100% 100% / 0 1px;
+  transition: background-size var(--duration-hover) var(--ease-sweep);
+}
+
+@media (hover: hover) {
+
+  a:hover .link-underline,
+  a.link-underline:hover {
+    background-position-x: 0;
+    background-size: 100% 1px;
+  }
+}
+
+a:focus-visible .link-underline,
+a.link-underline:focus-visible,
+[aria-current='page'] .link-underline,
+.link-underline[aria-current='page'] {
+  background-position-x: 0;
+  background-size: 100% 1px;
+}
+
+/* --- Photo hover ---------------------------------------------------------------- */
+
+/* Hovering a photo fades a wash of brand blue over it. Put the class on the
+   photo's wrapper: it takes the photo's corners (`--tile-radius`, as MediaTile
+   does) and clips the wash to them. To sweep the wash in from the left instead,
+   like the buttons' fill, animate `transform: scaleX(0 → 1)` from
+   `transform-origin: left` in place of the opacity. */
+.photo-hover {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tile-radius, var(--radius-card));
+}
+
+.photo-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-blue) 50%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-hover) ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .photo-hover:hover::after {
+    opacity: 1;
+  }
+}

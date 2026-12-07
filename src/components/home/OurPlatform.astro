@@ -1,0 +1,61 @@
+---
+import { platformCards } from '../../data/home';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="platform panel container" aria-labelledby="platform-title">
+  <SectionHeading id="platform-title" data-reveal>Our Platform</SectionHeading>
+  <ul class="platform__cards list-reset">
+    {
+      platformCards.map((card) => (
+        <li class="platform-card" data-reveal>
+          <h3 class="platform-card__title t-subhead">{card.title}</h3>
+          <p class="platform-card__body t-body">{card.body}</p>
+          <div class="platform-card__link">
+            <Button variant="text" href={card.link.href}>
+              {card.link.label}
+            </Button>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .platform__cards {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: var(--space-stack);
+  }
+
+  @media (min-width: 48em) {
+    .platform__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .platform-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-card);
+    border-radius: var(--radius-card);
+    background-color: var(--color-page);
+  }
+
+  .platform-card__title {
+    color: var(--color-accent);
+  }
+
+  .platform-card__body {
+    margin-top: var(--space-card);
+  }
+
+  /* Pinned to the bottom so the links line up across cards. The link's
+     line box isn't trimmed, so take its half-leading off the gap. */
+  .platform-card__link {
+    margin-top: auto;
+    padding-top: calc(var(--space-card) - 0.35rem);
+  }
+</style>

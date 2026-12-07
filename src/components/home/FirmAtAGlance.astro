@@ -1,0 +1,87 @@
+---
+import { stats } from '../../data/home';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="glance panel container" aria-labelledby="glance-title">
+  <SectionHeading id="glance-title" data-reveal>Firm at a glance</SectionHeading>
+  <dl class="stats">
+    {
+      stats.map((stat) => (
+        <div class="stat" data-reveal>
+          <dt class="stat__label">{stat.label}</dt>
+          <dd class="stat__value">
+            <span data-count-up>{stat.value}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<script>
+  import '../../scripts/count-up';
+</script>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-stack);
+    margin-top: var(--space-stack);
+  }
+
+  @media (min-width: 75em) {
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* The label comes first for screen readers ("Founded: 2009") but sits
+     under the figure on screen. Packed to the top, so figures in a row line
+     up even when a label wraps. */
+  .stat {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: clamp(1rem, 0.648rem + 1.502vw, 2rem); /* 16 → 32 */
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+
+  /* Divider in the page colour between columns. */
+  .stat:not(:first-child)::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -2.5px;
+    width: 5px;
+    background-color: var(--color-page);
+  }
+
+  @media (width < 75em) {
+    .stat:nth-child(odd)::before {
+      display: none;
+    }
+  }
+
+  /* Title Top Headline style for the figures. */
+  .stat__value {
+    color: var(--color-accent);
+    font-size: var(--fs-display);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--tracking-tight);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .stat__label {
+    font-size: var(--fs-subhead);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-snug);
+    text-box: trim-both cap alphabetic;
+  }
+</style>

@@ -1,0 +1,533 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/quantbot-mark.png';
+import { isCurrentPage, mainNav, routes, site } from '../data/site';
+
+const pathname = Astro.url.pathname;
+const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : undefined);
+---
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a class="brand" href={routes.home}>
+      <Image class="brand__mark" src={mark} alt="" height={60} densities={[1, 2]} loading="eager" />
+      <span class="brand__name">{site.name}</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
+      <span class="sr-only">Menu</span>
+      <svg class="nav-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="nav-toggle__bar nav-toggle__bar--top" d="M3 6h18"></path>
+        <path class="nav-toggle__bar nav-toggle__bar--middle" d="M3 12h18"></path>
+        <path class="nav-toggle__bar nav-toggle__bar--bottom" d="M3 18h18"></path>
+      </svg>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <div class="site-nav__clip">
+        <ul class="site-nav__list list-reset">
+          {
+            mainNav.map((link) => (
+              <li class="site-nav__item" data-submenu={link.children ? '' : undefined}>
+                <a
+                  class:list={['site-nav__link', { 'site-nav__link--parent': link.children }]}
+                  href={link.href}
+                  aria-current={current(link.href)}
+                >
+                  <span class="link-underline">{link.label}</span>
+                </a>
+                {link.children && (
+                  <ul class="site-nav__submenu list-reset">
+                    {link.children.map((child, index) => (
+                      <li style={`--i: ${index}`}>
+                        <a class="site-nav__link site-nav__link--sub" href={child.href} aria-current={current(child.href)}>
+                          <span class="link-underline">{child.label}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Mobile menu. Without JS the links simply stay visible (see the CSS).
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = document.getElementById('site-nav');
+  // Matches the 60em breakpoint below, where the full nav returns.
+  const desktop = matchMedia('(min-width: 60em)');
+
+  if (toggle && nav) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.toggleAttribute('data-open', open);
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node;
+      if (isOpen() && !nav.contains(target) && !toggle.contains(target)) setOpen(false);
+    });
+
+    // Tabbing on past the last link closes it too, so it doesn't cover the
+    // page where focus lands.
+    nav.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (isOpen() && next && !nav.contains(next) && !toggle.contains(next)) setOpen(false);
+    });
+
+    desktop.addEventListener('change', () => setOpen(false));
+  }
+
+  // The header sticks to the top of the window once the space above its row
+  // has scrolled away (see the CSS). From then on it casts a shadow over the
+  // page scrolling beneath it.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    const update = () => {
+      const stickAt = parseFloat(getComputedStyle(header).top);
+      header.toggleAttribute('data-stuck', header.getBoundingClientRect().top <= stickAt + 0.5);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+
+    // Browsers scroll a focused element into view, below the header thanks to
+    // its `scroll-margin-top` (see the CSS), but not always: Firefox leaves one
+    // that's already partly in view where it is. So when keyboard focus lands
+    // under the stuck header, or below the window, scroll it clear.
+    document.addEventListener('focusin', (event) => {
+      const target = event.target as Element;
+      if (header.contains(target) || !target.matches(':focus-visible')) return;
+      requestAnimationFrame(() => {
+        const box = target.getBoundingClientRect();
+        const clear = parseFloat(getComputedStyle(target).scrollMarginTop);
+        const covered = header.hasAttribute('data-stuck') && box.top < clear;
+        if (covered || box.bottom > innerHeight) target.scrollIntoView({ block: 'nearest' });
+      });
+    });
+  }
+
+  // Dropdowns, from 60em. CSS opens one while it has keyboard focus. This opens
+  // it on hover, with a moment's grace when the pointer slips off, and on a
+  // first tap on a touch screen (the second tap follows the link). Escape or a
+  // tap elsewhere closes it.
+  for (const item of document.querySelectorAll<HTMLElement>('[data-submenu]')) {
+    const link = item.querySelector<HTMLAnchorElement>(':scope > a');
+    if (!link) continue;
+
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
+    let pointer = '';
+    // Dismissed with Escape: stays shut while focus and pointer stay put.
+    const dismiss = (dismissed: boolean) => item.toggleAttribute('data-dismissed', dismissed);
+    const open = () => {
+      clearTimeout(closeTimer);
+      dismiss(false);
+      item.setAttribute('data-open', '');
+    };
+    const close = () => {
+      clearTimeout(closeTimer);
+      item.removeAttribute('data-open');
+    };
+
+    item.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      open();
+    });
+    item.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      dismiss(false);
+      closeTimer = setTimeout(close, 150);
+    });
+
+    link.addEventListener('pointerdown', (event) => {
+      pointer = event.pointerType;
+    });
+    link.addEventListener('click', (event) => {
+      if (desktop.matches && (pointer === 'touch' || pointer === 'pen') && !item.hasAttribute('data-open')) {
+        event.preventDefault();
+        open();
+      }
+      pointer = '';
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!item.contains(event.target as Node)) close();
+    });
+
+    // Tabbing on into a dismissed menu opens it again; leaving it resets it.
+    item.addEventListener('focusin', (event) => {
+      if (event.target !== link) dismiss(false);
+    });
+    item.addEventListener('focusout', (event) => {
+      if (!item.contains(event.relatedTarget as Node | null)) dismiss(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !(item.hasAttribute('data-open') || item.contains(document.activeElement))) return;
+      close();
+      dismiss(true);
+      if (item.contains(document.activeElement)) link.focus();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    /* The mark's tail hangs below the row, so the text centres on the ring. */
+    --logo-height: clamp(2.25rem, 1.893rem + 1.786vw, 3.5rem); /* 36 → 56 */
+    --header-space: clamp(1.25rem, 0.634rem + 2.629vw, 3rem); /* 20 → 48 above the row */
+    --header-gap: clamp(0.75rem, 0.662rem + 0.376vw, 1rem); /* 12 → 16 above and below it once stuck */
+    /* Scrolls with the page until only `--header-gap` of the space above the
+       row is left, then stays at the top of the window. */
+    position: sticky;
+    top: calc(var(--header-gap) - var(--header-space));
+    z-index: 10;
+    padding-top: var(--header-space);
+  }
+
+  /* Its background reaches `--header-gap` below the row. It's the page's
+     colour, so nothing changes at the top of the page; once the header has
+     stuck, a shadow sets it apart from the page passing beneath. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--header-gap));
+    z-index: -1;
+    background-color: var(--color-page);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0);
+    transition: box-shadow var(--duration-hover) ease;
+  }
+
+  .site-header[data-stuck]::before {
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
+  }
+
+  /* Whatever the page scrolls into view, a focused link or a link's target,
+     stops clear of the stuck header (68–81px tall). Not the header's own
+     links: they're always in view, and room kept for the header at the top
+     of the window would have the page jump each time one gets focus. */
+  :global(body :not(.site-header, .site-header *)) {
+    scroll-margin-top: 6rem;
+  }
+
+  .site-header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 0.75rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em; /* 12px at 1440 */
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  /* The file keeps a transparent margin around the mark (32px against its
+     928px height): with none, resizing flattens the ring where it meets the
+     edge. Negative margins take it back out of the layout. */
+  .brand__mark {
+    --mark-margin: calc(var(--logo-height) * 32 / 928);
+    flex: none;
+    width: auto;
+    height: calc(var(--logo-height) + 2 * var(--mark-margin));
+    margin: calc(-1 * var(--mark-margin));
+    margin-block-end: calc(var(--logo-height) * -0.125 - var(--mark-margin));
+  }
+
+  .brand__name {
+    font-size: clamp(0.875rem, 0.661rem + 1.071vw, 1.625rem); /* 14 → 26 */
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    /* One line, unless the window is too narrow for it and the menu button. */
+    text-wrap: balance;
+  }
+
+  .site-nav__list {
+    display: flex;
+    gap: clamp(2.5rem, -1rem + 5.833vw, 4.25rem); /* 40 → 68 between 960 and 1440 */
+  }
+
+  /* Navigation & Footer: 5pt Medium, 0 tracking */
+  .site-nav__link {
+    display: block;
+    padding-block: 0.5rem;
+    color: var(--color-text);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-decoration: none;
+    transition: color var(--duration-hover) var(--ease-sweep);
+  }
+
+  /* The underline draws in on hover (`link-underline`, in global.css). From
+     60em the header's own links light up in a pill instead (below). */
+  @media (hover: hover) {
+    .site-nav__link:hover {
+      color: var(--color-heading);
+    }
+  }
+
+  .site-nav__link:is(:focus-visible, [aria-current='page']) {
+    color: var(--color-heading);
+  }
+
+  /* From 60em the links sit in a row. "About Us" opens a dropdown below it. */
+  @media (min-width: 60em) {
+    .site-nav__item {
+      position: relative;
+    }
+
+    /* `--open` is 1 while the panel is open: while the pointer is over it (or
+       its link was tapped, on a touch screen), set by the script, or while it
+       has keyboard focus. Escape dismisses it. Without the script, hover. */
+    .site-nav__item:is([data-open], :has(:focus-visible)):not([data-dismissed]),
+    :global(:root:not([data-js])) .site-nav__item:hover {
+      --open: 1;
+    }
+
+    /* The links light up in a dark pill, in green, instead of taking the
+       underline: while hovered or focused, while their dropdown is open, and
+       on their own page. 127 × 34px around "About Us" at 1440px. */
+    .site-nav__item > .site-nav__link {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .site-nav__item > .site-nav__link > .link-underline {
+      background: none;
+    }
+
+    .site-nav__item > .site-nav__link:is(:focus-visible, [aria-current='page']),
+    .site-nav__item:is([data-open], :has(:focus-visible)):not([data-dismissed]) > .site-nav__link,
+    :global(:root:not([data-js])) .site-nav__item:hover > .site-nav__link {
+      --lit: 1;
+      color: var(--color-accent);
+    }
+
+    @media (hover: hover) {
+      .site-nav__item > .site-nav__link:hover {
+        --lit: 1;
+        color: var(--color-accent);
+      }
+    }
+
+    .site-nav__item > .site-nav__link::before {
+      content: '';
+      position: absolute;
+      inset: 0.175em -1.05em;
+      z-index: -1;
+      border-radius: 0.6em;
+      background-color: var(--color-surface);
+      opacity: var(--lit, 0);
+      transition: opacity var(--duration-accordion) var(--ease-in-out);
+    }
+
+    /* The focus ring goes round the pill. */
+    .site-nav__item > .site-nav__link:focus-visible {
+      outline: none;
+    }
+
+    .site-nav__item > .site-nav__link:focus-visible::before {
+      outline: 2px solid var(--color-green-light);
+      outline-offset: 3px;
+    }
+
+    /* Bridges the gap down to the panel, so the pointer can cross it. */
+    .site-nav__link--parent::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      right: -1.05em;
+      left: -1.05em;
+      height: 0.35em;
+    }
+
+    /* The panel opens like an accordion, unrolling downward from under the
+       pill; then its links fade in one after another. Closed, it's clipped
+       away but stays in the page, so screen readers still list its links.
+       145 × 155px at 1440px, its text in line with the pill's. */
+    .site-nav__submenu {
+      position: absolute;
+      top: calc(100% + 0.35em);
+      left: -1.05em;
+      width: max-content;
+      padding: 0.15em 1.05em 0.7em;
+      border-radius: 0.6em;
+      background-color: var(--color-surface);
+      font-size: var(--fs-small);
+      clip-path: inset(0 0 calc(100% - var(--open, 0) * 100%) 0 round 0.6em);
+      transition: clip-path var(--duration-accordion) var(--ease-in-out);
+    }
+
+    .site-nav__submenu > li {
+      opacity: var(--open, 0);
+      transition: opacity var(--duration-accordion) var(--ease-in-out);
+      /* One after another on the way in; all together on the way out. */
+      transition-delay: calc(var(--open, 0) * (60ms + var(--i, 0) * 50ms));
+    }
+
+    /* Rows 46px apart at 1440px. */
+    .site-nav__link--sub {
+      padding-block: 0.525em;
+    }
+  }
+
+  .nav-toggle {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline-end: -0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.75rem;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .nav-toggle__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* Three bars that fold into a cross while the menu is open. The outer bars
+     meet in the middle, turn and lengthen to the cross's 14 × 14 diagonals. */
+  .nav-toggle__bar {
+    transform-box: view-box;
+    transform-origin: center;
+    transition:
+      transform var(--duration-accordion) var(--ease-in-out),
+      opacity var(--duration-accordion) var(--ease-in-out);
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle__bar--top {
+    transform: rotate(45deg) translateY(6px) scaleX(1.1);
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle__bar--middle {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle__bar--bottom {
+    transform: rotate(-45deg) translateY(-6px) scaleX(1.1);
+  }
+
+  @media (width < 60em) {
+    /* Without JS: links wrap onto their own row under the logo. */
+    .site-header__inner {
+      flex-wrap: wrap;
+    }
+
+    .site-nav__list {
+      flex-wrap: wrap;
+      column-gap: 1.5rem;
+    }
+
+    /* With JS: a menu button opens the links in a dropdown panel, and shares
+       the row with the logo. */
+    :global(:root[data-js]) .site-header__inner {
+      flex-wrap: nowrap;
+    }
+
+    :global(:root[data-js]) .nav-toggle {
+      display: inline-grid;
+    }
+
+    /* The panel opens like an accordion: its one row grows from nothing to
+       the height of the links, and shrinks back when it closes. Once closed
+       it's hidden, so its links can't be reached. */
+    :global(:root[data-js]) .site-nav {
+      position: absolute;
+      top: calc(100% + 1rem);
+      right: 0;
+      left: 0;
+      display: grid;
+      grid-template-rows: 0fr;
+      border-radius: var(--radius-card);
+      background-color: var(--color-surface);
+      box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
+      visibility: hidden;
+      transition:
+        grid-template-rows var(--duration-accordion) var(--ease-in-out),
+        visibility 0s var(--duration-accordion);
+    }
+
+    :global(:root[data-js]) .site-nav[data-open] {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    :global(:root[data-js]) .site-nav__clip {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* The links fade in as the panel opens, and out as it closes. The panel
+       moves with the header, so if they don't all fit in the window (a phone
+       on its side), they scroll. */
+    :global(:root[data-js]) .site-nav__list {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      max-height: calc(100svh - var(--header-space) - 4.75rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.75rem 1.5rem;
+      opacity: 0;
+      transition: opacity var(--duration-accordion) var(--ease-in-out);
+    }
+
+    :global(:root[data-js]) .site-nav[data-open] .site-nav__list {
+      opacity: 1;
+    }
+
+    :global(:root[data-js]) .site-nav__link {
+      padding-block: 0.875rem;
+      font-size: var(--fs-body);
+    }
+
+    :global(:root[data-js]) .site-nav__item + .site-nav__item > .site-nav__link {
+      border-top: 1px solid rgb(255 255 255 / 0.08);
+    }
+
+    /* "About Us" lists its own pages under it, indented. */
+    :global(:root[data-js]) .site-nav__submenu {
+      margin-top: -0.375rem;
+      padding-bottom: 0.5rem;
+    }
+
+    :global(:root[data-js]) .site-nav__link--sub {
+      padding-block: 0.5rem;
+      padding-inline-start: 1rem;
+      font-size: var(--fs-small);
+    }
+  }
+</style>

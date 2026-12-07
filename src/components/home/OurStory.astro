@@ -1,0 +1,72 @@
+---
+import { storyImages } from '../../data/home';
+import { routes } from '../../data/site';
+import Button from '../ui/Button.astro';
+import MediaTile from '../ui/MediaTile.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="story container" aria-labelledby="story-title">
+  <SectionHeading id="story-title" data-reveal>Our Story</SectionHeading>
+  <p class="story__lede t-body" data-reveal>
+    Founded in 2009 in the wake of the financial crisis, our team of seasoned experts saw the edge that years of
+    experience in quantitative strategies and cutting-edge technology gave us.
+  </p>
+  <ul class="story__gallery list-reset">
+    {
+      storyImages.map((media) => (
+        <li class="photo-hover" data-reveal>
+          <MediaTile
+            image={media.image}
+            alt={media.alt}
+            width={315}
+            height={240}
+            sizes="(min-width: 90em) 315px, (min-width: 48em) 22vw, 46vw"
+          />
+        </li>
+      ))
+    }
+  </ul>
+  <div class="story__actions" data-reveal>
+    <Button href={routes.aboutUs}>More About Us</Button>
+  </div>
+</section>
+
+<style>
+  .story {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .story__lede {
+    max-width: 44.5em;
+    margin-top: var(--space-stack);
+  }
+
+  /* Four 315 × 240px tiles at 1440px, every other one dropped 40px. */
+  .story__gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Tiles stay the height of their photo, so the hover wash covers just the photo. */
+    align-items: start;
+    gap: clamp(0.75rem, 0.427rem + 1.377vw, 1.667rem); /* 12 → 26.7 */
+    width: 100%;
+    margin-top: var(--space-stack);
+  }
+
+  @media (min-width: 48em) {
+    .story__gallery {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .story__gallery > li:nth-child(even) {
+    margin-top: clamp(1.25rem, 0.81rem + 1.878vw, 2.5rem); /* 20 → 40 */
+  }
+
+  .story__actions {
+    margin-top: var(--space-stack);
+  }
+</style>

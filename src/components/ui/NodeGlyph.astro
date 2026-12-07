@@ -1,0 +1,26 @@
+---
+/**
+ * The ▚ node glyph: two rounded squares fused on the diagonal. It is drawn in
+ * the current text colour. Size it by setting `--glyph-size` on an ancestor
+ * (default 1em).
+ */
+import { PAIR_SIZE, pairPath } from '../../lib/nodes';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['node-glyph', className]} viewBox={`0 0 ${PAIR_SIZE} ${PAIR_SIZE}`} aria-hidden="true">
+  <path d={pairPath(0, 0)} fill="currentColor"></path>
+</svg>
+
+<style>
+  .node-glyph {
+    flex: none;
+    width: var(--glyph-size, 1em);
+    height: var(--glyph-size, 1em);
+  }
+</style>

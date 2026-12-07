@@ -1,0 +1,145 @@
+---
+/**
+ * The node clusters behind the hero (decorative). Each cluster is an inline
+ * SVG built from src/data/hero-nodes.ts, so no image requests and nothing to
+ * keep in sync with an exported file.
+ */
+import { heroClusters } from '../../data/hero-nodes';
+import { piecesBounds, piecesPath } from '../../lib/nodes';
+
+const ARTBOARD = 1440;
+/** The narrowest desktop layout (60em). Below it the small-screen rules apply. */
+const DESKTOP_MIN = 960;
+/** Room to keep between a cluster and the window edge; a classic scrollbar fits in it. */
+const EDGE = 24;
+/** Window widths that the CSS below hides clusters under. Keep the two in step. */
+const FIT_BREAKPOINTS = [1120, 1200, 1280, 1366, ARTBOARD];
+
+const clusters = heroClusters.map((cluster) => {
+  const box = piecesBounds(cluster.pieces);
+  // The artboard is centred, so a cluster clears both edges once the window is
+  // twice as wide as its furthest reach from the centre line (label included).
+  const labelWidth = cluster.label ? cluster.label.length * 10 + 4 : 0;
+  const reach = Math.max(ARTBOARD / 2 - box.x, box.x + box.width + labelWidth - ARTBOARD / 2);
+  const needs = 2 * (reach + EDGE);
+  return {
+    ...cluster,
+    ...box,
+    d: piecesPath(cluster.pieces, box.x, box.y),
+    fit: needs > DESKTOP_MIN ? FIT_BREAKPOINTS.find((width) => needs <= width) : undefined,
+  };
+});
+---
+
+<div class="hero-backdrop" aria-hidden="true">
+  {
+    clusters.map((cluster) => (
+      <div
+        class:list={['hero-cluster', { 'hero-cluster--accent': cluster.tone === 'accent' }]}
+        style={`--x: ${cluster.x}px; --y: ${cluster.y}px`}
+        data-fit={cluster.fit}
+        data-mobile={cluster.mobile}
+      >
+        <svg width={cluster.width} height={cluster.height} viewBox={`0 0 ${cluster.width} ${cluster.height}`}>
+          <path d={cluster.d} fill="currentColor" />
+        </svg>
+        {cluster.label && <span class="hero-cluster__label">{cluster.label}</span>}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .hero-backdrop {
+    position: absolute;
+    z-index: -1;
+    /* Lets the lowest cluster hang into the gap below the hero. */
+    inset: 0 0 -2.5rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-cluster {
+    position: absolute;
+    /* Place on a 1440px artboard centred on the hero. */
+    top: var(--y);
+    left: calc(50% - 720px + var(--x));
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    color: var(--color-node);
+  }
+
+  .hero-cluster--accent {
+    color: var(--color-accent);
+  }
+
+  .hero-cluster__label {
+    margin-bottom: 1px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  /* Desktops narrower than the artboard crop its sides. Rather than show a
+     cluster cut off, hide it below the window width it needs (`data-fit`,
+     worked out above). Pixels, because the clusters are placed in pixels. */
+  @media (60em <= width < 1120px) {
+    .hero-cluster[data-fit='1120'] {
+      display: none;
+    }
+  }
+
+  @media (60em <= width < 1200px) {
+    .hero-cluster[data-fit='1200'] {
+      display: none;
+    }
+  }
+
+  @media (60em <= width < 1280px) {
+    .hero-cluster[data-fit='1280'] {
+      display: none;
+    }
+  }
+
+  @media (60em <= width < 1366px) {
+    .hero-cluster[data-fit='1366'] {
+      display: none;
+    }
+  }
+
+  @media (60em <= width < 1440px) {
+    .hero-cluster[data-fit='1440'] {
+      display: none;
+    }
+  }
+
+  /* Small screens: keep a few clusters and pin them to the hero's corners. */
+  @media (width < 60em) {
+    .hero-cluster:not([data-mobile]) {
+      display: none;
+    }
+
+    .hero-cluster[data-mobile] {
+      top: auto;
+      left: auto;
+    }
+
+    .hero-cluster[data-mobile^='top'] {
+      top: 1rem;
+    }
+
+    .hero-cluster[data-mobile^='bottom'] {
+      bottom: calc(2.5rem + 1rem);
+    }
+
+    .hero-cluster[data-mobile$='start'] {
+      left: var(--gutter);
+    }
+
+    .hero-cluster[data-mobile$='end'] {
+      right: var(--gutter);
+    }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import { isCurrentPage, legalNav, site } from '../data/site';
+
+const year = new Date().getFullYear();
+const pathname = Astro.url.pathname;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner container">
+    <p class="site-footer__copyright">Copyright © {year} {site.legalName}. All Rights Reserved.</p>
+    <nav aria-label="Legal">
+      <ul class="site-footer__links list-reset">
+        {
+          legalNav.map((link) => (
+            <li>
+              <a
+                class="site-footer__link link-underline"
+                href={link.href}
+                aria-current={isCurrentPage(link.href, pathname) ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  /* Navigation & Footer: 5pt Medium, 0 tracking, lines 25px apart. */
+  .site-footer {
+    padding-block: var(--space-section) clamp(4rem, 2.063rem + 8.263vw, 9.5rem); /* bottom 64 → 152 */
+    color: var(--color-accent);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  .site-footer__copyright {
+    /* Only the top is trimmed, so the 80px gap above reaches the cap height. */
+    text-box: trim-start cap alphabetic;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75em 2em;
+    margin-top: 0.75em;
+  }
+
+  /* Dashes between the links only once they all fit on one line: on a wrapped
+     line a dash would lead. The line then follows the copyright directly. */
+  @media (min-width: 90em) {
+    .site-footer__links {
+      flex-wrap: nowrap;
+      gap: 0;
+      margin-top: 0;
+    }
+
+    .site-footer__links li + li::before {
+      content: '—' / '';
+      margin-inline: 0.9em;
+    }
+  }
+
+  /* The underline draws in on hover (`link-underline`, in global.css). That
+     class is on the link itself, so this transition replaces its own and has
+     to carry the underline's `background-size` too. */
+  .site-footer__link {
+    text-decoration: none;
+    transition:
+      color var(--duration-hover) var(--ease-sweep),
+      background-size var(--duration-hover) var(--ease-sweep);
+  }
+
+  @media (hover: hover) {
+    .site-footer__link:hover {
+      color: var(--color-heading);
+    }
+  }
+
+  .site-footer__link:is(:focus-visible, [aria-current='page']) {
+    color: var(--color-heading);
+  }
+</style>

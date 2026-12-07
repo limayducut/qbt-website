@@ -1,0 +1,111 @@
+---
+import { offices } from '../../data/home';
+import MediaTile from '../ui/MediaTile.astro';
+import NodeGlyph from '../ui/NodeGlyph.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="offices panel container" aria-labelledby="offices-title">
+  <SectionHeading id="offices-title" data-reveal>Our Offices</SectionHeading>
+  <ul class="offices__list list-reset">
+    {
+      offices.map((office) => (
+        <li class="office photo-hover" data-reveal>
+          <MediaTile
+            image={office.image}
+            alt=""
+            width={232}
+            height={167}
+            sizes="(min-width: 90em) 190px, (min-width: 60em) calc(14.2vw - 14px), (min-width: 40em) calc(29.1vw - 19px), calc(44vw - 23px)"
+          />
+          <p class="office__label">
+            <NodeGlyph />
+            <span aria-hidden="true">{office.code}</span>
+            <span class="sr-only">{office.name}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  /* The mockup has a row of five 232 × 167px tiles, every other one dropped
+     37px. With six offices the row keeps its width and the tiles shrink. */
+  .offices__list {
+    --columns: 2;
+    --gap: clamp(0.75rem, 0.574rem + 0.751vw, 1.25rem); /* 12 → 20 */
+    /* 34px corners on a 232 × 167px tile, scaled with the tile. */
+    --tile-radius: calc(100% * 34 / 232) / calc(100% * 34 / 167);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    /* Tiles stay the height of their photo. Stretched to the depth of the
+       dropped tiles, the hover wash would hang below the photo. */
+    align-items: flex-start;
+    gap: var(--gap);
+    margin-top: var(--space-stack);
+  }
+
+  @media (min-width: 40em) {
+    .offices__list {
+      --columns: 3;
+    }
+  }
+
+  /* One row from the desktop layout up. */
+  @media (min-width: 60em) {
+    .offices__list {
+      --columns: 6;
+    }
+  }
+
+  .office {
+    /* Both uses below resolve % against the list's width. */
+    --tile-width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+    position: relative;
+    flex: 0 0 var(--tile-width);
+    isolation: isolate;
+  }
+
+  /* Dropped by the same share of a tile as in the mockup, at any size. */
+  .office:nth-child(even) {
+    margin-top: calc(var(--tile-width) * 37 / 232);
+  }
+
+  /* Shades the top of the photo so the white label reads on bright skies. */
+  .office::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(9 23 34 / 0.55), rgb(9 23 34 / 0.3) 40%, rgb(9 23 34 / 0) 70%);
+    pointer-events: none;
+  }
+
+  .office__label {
+    --glyph-size: 1.6em;
+    position: absolute;
+    top: 0.8em;
+    left: 1.3em;
+    display: flex;
+    align-items: baseline;
+    gap: 0.2em;
+    color: var(--color-white);
+    font-size: clamp(1rem, 0.868rem + 0.563vw, 1.375rem); /* 16 → 22 */
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    /* Keeps the label readable on bright photos. */
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
+    /* Above the hover wash. */
+    z-index: 1;
+    transition: translate var(--duration-hover) var(--ease-out);
+  }
+
+  /* On hover the name drops a little, as the wash fades over the photo. */
+  @media (hover: hover) {
+    .office:hover .office__label {
+      translate: 0 0.35em;
+    }
+  }
+</style>

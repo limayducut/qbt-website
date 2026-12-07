@@ -1,0 +1,38 @@
+---
+import { routes } from '../../data/site';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="careers container" aria-labelledby="careers-title">
+  <SectionHeading id="careers-title" data-reveal>Careers</SectionHeading>
+  <p class="careers__lede t-body" data-reveal>
+    Our people are our greatest strength. Be part of a team where your research has real-world impact from day one.
+  </p>
+  <div class="careers__actions" data-reveal>
+    <Button href={routes.careers}>Explore Careers</Button>
+    <Button href={routes.internships}>Internships</Button>
+  </div>
+</section>
+
+<style>
+  .careers {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .careers__lede {
+    max-width: 33em;
+    margin-top: var(--space-stack);
+  }
+
+  .careers__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 1.25rem;
+    margin-top: var(--space-stack);
+  }
+</style>

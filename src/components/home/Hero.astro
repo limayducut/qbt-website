@@ -1,0 +1,73 @@
+---
+import { routes } from '../../data/site';
+import Button from '../ui/Button.astro';
+import HeroBackdrop from './HeroBackdrop.astro';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <HeroBackdrop />
+  <div class="hero__content container">
+    <h1 id="hero-title" class="hero__title t-display">
+      <span class="hero__title-accent" data-reveal>Harness the Power</span>{' '}
+      <span data-reveal>of Global Markets</span>
+    </h1>
+    <p class="hero__lede t-body" data-reveal>
+      At Quantbot, we are driven by our passion for quantitative trading and our commitment to delivering exceptional
+      investment solutions.
+    </p>
+    <div class="hero__actions" data-reveal>
+      <Button href={routes.platform}>Our Platform</Button>
+      <Button href={routes.careers}>Join the Team</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --hero-gap: clamp(2rem, 1.252rem + 3.192vw, 4.125rem); /* 32 → 66 */
+    position: relative;
+    isolation: isolate;
+    padding-block: 5rem;
+    text-align: center;
+  }
+
+  /* From 960px up the background clusters sit at fixed positions, so the
+     content keeps a fixed top offset to stay clear of them. */
+  @media (min-width: 60em) {
+    .hero {
+      min-height: 47.3125rem; /* 757px */
+      padding-block: 14.75rem 7.3125rem; /* 236px 117px */
+    }
+  }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__title {
+    color: var(--color-heading);
+  }
+
+  .hero__title > span {
+    display: block;
+  }
+
+  .hero__title-accent {
+    color: var(--color-accent);
+  }
+
+  .hero__lede {
+    max-width: 36em;
+    margin-top: var(--hero-gap);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 1.25rem;
+    margin-top: var(--hero-gap);
+  }
+</style>

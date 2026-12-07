@@ -1,0 +1,49 @@
+---
+/**
+ * A rounded photo tile. `width` and `height` give its shape (its size in the
+ * 1440px design): the photo is cropped to it when the site is built, then
+ * served as WebP at the size the `sizes` attribute calls for.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  image: ImageMetadata;
+  /** What the photo shows, or "" if it's decorative. */
+  alt: string;
+  width: number;
+  height: number;
+  /** The `sizes` attribute: how wide the tile is at each breakpoint. */
+  sizes: string;
+  class?: string;
+}
+
+const { image, alt, width, height, sizes, class: className } = Astro.props;
+
+// The widest version that can be cropped to this shape without enlarging the photo.
+const maxWidth = Math.min(image.width, Math.floor((image.height * width) / height));
+const widths = [320, 480, 640, 960].filter((w) => w < maxWidth).concat(maxWidth);
+---
+
+<Image
+  class:list={['media-tile', className]}
+  src={image}
+  alt={alt}
+  width={width}
+  height={height}
+  widths={widths}
+  sizes={sizes}
+  fit="cover"
+  style={`aspect-ratio: ${width} / ${height}`}
+/>
+
+<style>
+  .media-tile {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--tile-radius, var(--radius-card));
+    background-color: var(--color-surface);
+    object-fit: cover;
+  }
+</style>

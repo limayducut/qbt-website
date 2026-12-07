@@ -1,0 +1,39 @@
+---
+/** A section title flanked by node glyphs: "▚ Our Story ▚". Other attributes pass through. */
+import type { HTMLAttributes } from 'astro/types';
+import NodeGlyph from './NodeGlyph.astro';
+
+interface Props extends HTMLAttributes<'h2'> {
+  as?: 'h2' | 'h3';
+}
+
+const { as: Tag = 'h2', class: className, ...attrs } = Astro.props;
+---
+
+<Tag class:list={['section-heading', 't-heading', className]} {...attrs}>
+  <NodeGlyph />
+  <span class="section-heading__text"><slot /></span>
+  <NodeGlyph />
+</Tag>
+
+<style>
+  .section-heading {
+    /* 36px glyphs beside 56px type, sitting on the baseline. */
+    --glyph-size: 0.643em;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.36em;
+    color: var(--color-heading);
+    text-align: center;
+  }
+
+  .section-heading__text {
+    /* The flex container can't trim its lines, so the text item does. */
+    text-box: trim-both cap alphabetic;
+  }
+
+  .section-heading :global(.node-glyph) {
+    color: var(--color-node);
+  }
+</style>

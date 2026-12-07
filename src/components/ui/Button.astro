@@ -1,0 +1,110 @@
+---
+/**
+ * A link with a trailing arrow, in two styles:
+ * - `solid`: the dark pill buttons ("Our Platform →"). On hover a lighter fill
+ *   sweeps in from the left.
+ * - `text`: the small links in cards ("QMM Setup →"). On hover the label's
+ *   underline draws in.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: 'solid' | 'text';
+}
+
+const { variant = 'solid', class: className, ...attrs } = Astro.props;
+---
+
+<a class:list={['button', `button--${variant}`, className]} {...attrs}>
+  <span class="button__label">{variant === 'text' ? <span class="link-underline"><slot /></span> : <slot />}</span>
+  <span class="button__arrow" aria-hidden="true">→</span>
+</a>
+
+<style>
+  .button {
+    --button-duration: var(--duration-button);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    text-decoration: none;
+    transition: color var(--button-duration) var(--ease-sweep);
+  }
+
+  .button__arrow {
+    transition: translate var(--button-duration) var(--ease-sweep);
+  }
+
+  /* The arrow nudges forward on hover. */
+  @media (hover: hover) {
+    .button:hover .button__arrow {
+      translate: 0.2em 0;
+    }
+  }
+
+  .button:focus-visible .button__arrow {
+    translate: 0.2em 0;
+  }
+
+  /* Button Text: 6pt Medium, -10 tracking. 245 × 58px with 17px corners at 1440px. */
+  .button--solid {
+    position: relative;
+    /* The sweep paints between the button's fill and its text, inside its corners. */
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 10.2em;
+    min-height: 2.42em;
+    padding: 0.4em 0.65em;
+    border-radius: 0.71em;
+    background-color: var(--color-surface);
+    color: var(--color-accent);
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-snug);
+  }
+
+  /* Sweep to right: the hover fill slides in from the left and back out. */
+  .button--solid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--button-duration) var(--ease-sweep);
+  }
+
+  @media (hover: hover) {
+    .button--solid:hover {
+      color: var(--color-green-light);
+    }
+
+    .button--solid:hover::before {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Keyboard focus, and a press on a touch screen, show the hover state too. */
+  .button--solid:is(:focus-visible, :active) {
+    color: var(--color-green-light);
+  }
+
+  .button--solid:is(:focus-visible, :active)::before {
+    transform: scaleX(1);
+  }
+
+  /* Navigation & Footer style, in light green. */
+  .button--text {
+    /* The arrow keeps pace with the underline. */
+    --button-duration: var(--duration-hover);
+    --underline-offset: 0.3em;
+    color: var(--color-heading);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+</style>

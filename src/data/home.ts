@@ -3,15 +3,15 @@
  * the repeated items (stats, images, cards, offices) live here.
  */
 import type { ImageMetadata } from 'astro';
-import connecticut from '../../assets/CT.png';
-import hongKong from '../../assets/HK.png';
-import london from '../../assets/LDN.png';
-import miami from '../../assets/MIA.png';
-import newJersey from '../../assets/NJ.png';
-import newYork from '../../assets/NYC.png';
-import storyPhoto1 from '../../assets/quantbot-01.jpg';
-import storyPhoto2 from '../../assets/quantbot-02.jpg';
-import storyPhoto3 from '../../assets/quantbot-03.jpg';
+import connecticut from '../assets/photos/offices/CT.png';
+import hongKong from '../assets/photos/offices/HK.png';
+import london from '../assets/photos/offices/LDN.png';
+import miami from '../assets/photos/offices/MIA.png';
+import newJersey from '../assets/photos/offices/NJ.png';
+import newYork from '../assets/photos/offices/NYC.png';
+import storyPhoto1 from '../assets/photos/story/quantbot-01.jpg';
+import storyPhoto2 from '../assets/photos/story/quantbot-02.jpg';
+import storyPhoto3 from '../assets/photos/story/quantbot-03.jpg';
 import { routes } from './site';
 
 export interface Stat {
@@ -26,7 +26,7 @@ export const stats: Stat[] = [
   { value: '25+', label: 'Global Exchanges' },
 ];
 
-/** A photo with its description. Photos are imported from /assets, as supplied. */
+/** A photo with its description. Photos are imported from src/assets/photos, as supplied. */
 export interface Media {
   image: ImageMetadata;
   /** What the photo shows, for people who can't see it. */

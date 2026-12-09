@@ -19,11 +19,11 @@ Requires Node 22.23.4 or later.
 ## Where things live
 
 ```text
-assets/                  Files as supplied. Photos are used from here; the logo and fonts are converted copies in src/assets
 public/                  Favicons
 src/
-  assets/brand/          Logo mark, cropped from assets/Quantbot-Logo.png with a transparent margin
-  assets/fonts/          Miranda Sans as WOFF2, registered in astro.config.mjs
+  assets/brand/          Logo mark, cropped from Quantbot-Logo.png (as supplied) with a transparent margin
+  assets/fonts/          Miranda Sans as WOFF2, registered in astro.config.mjs, and the supplied TTFs they came from
+  assets/photos/         Photos as supplied: story/ for Our Story, offices/ for Our Offices
   data/site.ts           Site name, routes, header links (with their dropdowns), footer links
   data/home.ts           Homepage stats, images, platform cards, offices
   data/hero-nodes.ts     Positions of the node clusters behind the hero
@@ -68,7 +68,7 @@ Timings and easing curves are tokens in `global.css`. To make one kind of motion
 
 ## Changing photos
 
-The "Our Story" and "Our Offices" photos are imported from `assets/` at the top of `src/data/home.ts`. To change one, replace the file in `assets/` under the same name, or add a file and point the import at it. Offices are listed in `offices` in the same file: each has a code for the tile, a full name for screen readers, and a photo.
+The "Our Story" and "Our Offices" photos are imported from `src/assets/photos/` at the top of `src/data/home.ts`. To change one, replace the file there under the same name, or add a file and point the import at it. Offices are listed in `offices` in the same file: each has a code for the tile, a full name for screen readers, and a photo.
 
 When the site is built, Astro crops each photo to its tile's shape, resizes it and converts it to WebP. To look sharp on high-density screens, a photo needs twice the width its tile reaches at any screen size: about 860px for Our Story and 520px for Our Offices. Larger files, such as a camera's originals, are fine: no version is made wider than three times the tile's width in the design.
 

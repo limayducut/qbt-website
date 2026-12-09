@@ -70,7 +70,7 @@ Timings and easing curves are tokens in `global.css`. To make one kind of motion
 
 The "Our Story" and "Our Offices" photos are imported from `assets/` at the top of `src/data/home.ts`. To change one, replace the file in `assets/` under the same name, or add a file and point the import at it. Offices are listed in `offices` in the same file: each has a code for the tile, a full name for screen readers, and a photo.
 
-When the site is built, Astro crops each photo to its tile's shape, resizes it and converts it to WebP. To look sharp on high-density screens, a photo needs twice the width its tile reaches at any screen size: about 700px for Our Story and 520px for Our Offices.
+When the site is built, Astro crops each photo to its tile's shape, resizes it and converts it to WebP. To look sharp on high-density screens, a photo needs twice the width its tile reaches at any screen size: about 860px for Our Story and 520px for Our Offices. Larger files, such as a camera's originals, are fine: no version is made wider than three times the tile's width in the design.
 
 Story photos need `alt` text that says what they show: screen readers announce it. Office photos are decorative (the office name is announced instead), so they have none.
 

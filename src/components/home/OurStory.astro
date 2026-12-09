@@ -19,9 +19,9 @@ import SectionHeading from '../ui/SectionHeading.astro';
           <MediaTile
             image={media.image}
             alt={media.alt}
-            width={315}
-            height={240}
-            sizes="(min-width: 90em) 315px, (min-width: 48em) 22vw, 46vw"
+            width={429}
+            height={327}
+            sizes="(min-width: 90em) 429px, (min-width: 40em) calc(30.5vw - 11px), calc(46.5vw - 13px)"
           />
         </li>
       ))
@@ -45,10 +45,11 @@ import SectionHeading from '../ui/SectionHeading.astro';
     margin-top: var(--space-stack);
   }
 
-  /* Four 315 × 240px tiles at 1440px, every other one dropped 40px. */
+  /* Below 640px, two tiles a row. Each spans two of four tracks, so a last
+     tile on its own sits centred under the two above it. */
   .story__gallery {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     /* Tiles stay the height of their photo, so the hover wash covers just the photo. */
     align-items: start;
     gap: clamp(0.75rem, 0.427rem + 1.377vw, 1.667rem); /* 12 → 26.7 */
@@ -56,14 +57,32 @@ import SectionHeading from '../ui/SectionHeading.astro';
     margin-top: var(--space-stack);
   }
 
-  @media (min-width: 48em) {
-    .story__gallery {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+  .story__gallery > li {
+    grid-column: span 2;
   }
 
-  .story__gallery > li:nth-child(even) {
-    margin-top: clamp(1.25rem, 0.81rem + 1.878vw, 2.5rem); /* 20 → 40 */
+  .story__gallery > li:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
+  }
+
+  /* From 640px, all the tiles share one row, every other one dropped: three
+     429 × 327px tiles at 1440px (the mockup's tile shape), the middle one 40px
+     lower. */
+  @media (min-width: 40em) {
+    .story__gallery {
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+
+    .story__gallery > li,
+    .story__gallery > li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+
+    .story__gallery > li:nth-child(even) {
+      margin-top: clamp(1.25rem, 0.81rem + 1.878vw, 2.5rem); /* 20 → 40 */
+    }
   }
 
   .story__actions {

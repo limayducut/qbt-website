@@ -1,8 +1,9 @@
 ---
 /**
  * A link with a trailing arrow, in two styles:
- * - `solid`: the dark pill buttons ("Our Platform →"). On hover a lighter fill
- *   sweeps in from the left.
+ * - `solid`: the dark pill buttons ("Our Platform →"), green on dark blue. On
+ *   hover the colours reverse: a green fill sweeps in from the left and the
+ *   text turns dark blue.
  * - `text`: the small links in cards ("QMM Setup →"). On hover the label's
  *   underline draws in.
  */
@@ -65,13 +66,13 @@ const { variant = 'solid', class: className, ...attrs } = Astro.props;
     letter-spacing: var(--tracking-snug);
   }
 
-  /* Sweep to right: the hover fill slides in from the left and back out. */
+  /* Sweep to right: the green hover fill slides in from the left and back out. */
   .button--solid::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-color: var(--color-blue);
+    background-color: var(--color-accent);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--button-duration) var(--ease-sweep);
@@ -79,7 +80,7 @@ const { variant = 'solid', class: className, ...attrs } = Astro.props;
 
   @media (hover: hover) {
     .button--solid:hover {
-      color: var(--color-green-light);
+      color: var(--color-surface);
     }
 
     .button--solid:hover::before {
@@ -89,7 +90,7 @@ const { variant = 'solid', class: className, ...attrs } = Astro.props;
 
   /* Keyboard focus, and a press on a touch screen, show the hover state too. */
   .button--solid:is(:focus-visible, :active) {
-    color: var(--color-green-light);
+    color: var(--color-surface);
   }
 
   .button--solid:is(:focus-visible, :active)::before {

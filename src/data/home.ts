@@ -12,6 +12,8 @@ import newYork from '../assets/photos/offices/NYC.png';
 import storyPhoto1 from '../assets/photos/story/quantbot-01.jpg';
 import storyPhoto2 from '../assets/photos/story/quantbot-02.jpg';
 import storyPhoto3 from '../assets/photos/story/quantbot-03.jpg';
+// A stand-in until the client sends a fourth photo.
+import storyPhoto4 from '../assets/photos/story/our-story-3.jpg';
 import { routes } from './site';
 
 export interface Stat {
@@ -33,13 +35,42 @@ export interface Media {
   alt: string;
 }
 
-export const storyImages: Media[] = [
-  { image: storyPhoto1, alt: 'Two colleagues chatting across their desks in a bright office, one of them smiling' },
+/** An Our Story photo, with the milestone shown over it on hover. */
+export interface StoryItem extends Media {
+  year: string;
+  /** One short line, about as long as "Registered with the SEC." */
+  milestone: string;
+}
+
+/* Only 2011 comes from the client (the mockup's card). The other milestones
+   are stand-ins drawn from their site, to be confirmed: 2009 from the About
+   Us page, 2021 and 2024 from its news (Risk.net, July 2021; Carnegie Mellon,
+   June 2024). */
+export const storyItems: StoryItem[] = [
+  {
+    image: storyPhoto1,
+    alt: 'Two colleagues chatting across their desks in a bright office, one of them smiling',
+    year: '2009',
+    milestone: 'Founded by quant veterans.',
+  },
   {
     image: storyPhoto2,
     alt: 'Two colleagues at a glass wall covered in handwritten notes, one drawing a diagram while the other watches',
+    year: '2011',
+    milestone: 'Registered with the SEC.',
   },
-  { image: storyPhoto3, alt: 'A colleague writing on the glass wall, with another watching from behind' },
+  {
+    image: storyPhoto3,
+    alt: 'A colleague writing on the glass wall, with another watching from behind',
+    year: '2021',
+    milestone: 'Cut compute costs by 90%.',
+  },
+  {
+    image: storyPhoto4,
+    alt: "Colleagues with laptops around a meeting-room table, one standing to look at another's screen",
+    year: '2024',
+    milestone: 'Named a classroom at CMU.',
+  },
 ];
 
 export interface PlatformCard {

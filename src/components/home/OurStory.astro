@@ -1,8 +1,9 @@
 ---
-import { storyImages } from '../../data/home';
+import { storyItems } from '../../data/home';
 import { routes } from '../../data/site';
 import Button from '../ui/Button.astro';
 import MediaTile from '../ui/MediaTile.astro';
+import NodeGlyph from '../ui/NodeGlyph.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 ---
 
@@ -14,15 +15,22 @@ import SectionHeading from '../ui/SectionHeading.astro';
   </p>
   <ul class="story__gallery list-reset">
     {
-      storyImages.map((media) => (
-        <li class="photo-hover" data-reveal>
-          <MediaTile
-            image={media.image}
-            alt={media.alt}
-            width={429}
-            height={327}
-            sizes="(min-width: 77.5em) 364px, (min-width: 40em) calc(30.8vw - 15px), calc(46.9vw - 18px)"
-          />
+      storyItems.map((item) => (
+        <li class="story-tile" data-reveal>
+          <figure class="story-tile__figure">
+            <MediaTile
+              image={item.image}
+              alt={item.alt}
+              width={265}
+              height={202}
+              sizes="(min-width: 77.5em) 267px, (min-width: 48em) calc(22.75vw - 13px), calc(46.9vw - 18px)"
+            />
+            <figcaption class="story-tile__caption">
+              <span class="story-tile__year">{item.year}</span>
+              <NodeGlyph />
+              <span class="story-tile__milestone">{item.milestone}</span>
+            </figcaption>
+          </figure>
         </li>
       ))
     }
@@ -45,7 +53,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
     margin-top: var(--space-stack);
   }
 
-  /* Below 640px, two tiles a row. Each spans two of four tracks, so a last
+  /* Below 768px, two tiles a row. Each spans two of four tracks, so a last
      tile on its own sits centred under the two above it. */
   .story__gallery {
     display: grid;
@@ -65,9 +73,9 @@ import SectionHeading from '../ui/SectionHeading.astro';
     grid-column: 2 / span 2;
   }
 
-  /* From 640px, all the tiles share one row, every other one dropped 40px
+  /* From 768px, all the tiles share one row, every other one dropped 40px
      at most. Tiles keep the mockup's 429 × 327px shape. */
-  @media (min-width: 40em) {
+  @media (min-width: 48em) {
     .story__gallery {
       grid-template-columns: none;
       grid-auto-columns: minmax(0, 1fr);
@@ -82,6 +90,74 @@ import SectionHeading from '../ui/SectionHeading.astro';
     .story__gallery > li:nth-child(even) {
       margin-top: clamp(1.25rem, 0.81rem + 1.878vw, 2.5rem); /* 20 → 40 */
     }
+  }
+
+  /* On hover a solid tile covers the photo, with the year and a milestone,
+     as in the mockup's "2011 / Registered with the SEC." card. The caption
+     is sized by the tile's width (`cqi`), so it fits from phones up. Screen
+     readers read it with the photo. */
+  .story-tile {
+    container-type: inline-size;
+  }
+
+  .story-tile__figure {
+    position: relative;
+  }
+
+  /* The photo fades out as the caption fades in. Left showing beneath it, its
+     light edge would show round the caption's rounded corners, where the edge
+     pixels are only partly covered. */
+  .story-tile__figure > :global(.media-tile) {
+    transition: opacity var(--duration-accordion) var(--ease-in-out);
+  }
+
+  .story-tile__caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5.5cqi;
+    padding: 8cqi;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    opacity: 0;
+    transition: opacity var(--duration-accordion) var(--ease-in-out);
+  }
+
+  @media (hover: hover) {
+    .story-tile:hover .story-tile__caption {
+      opacity: 1;
+    }
+
+    .story-tile:hover .story-tile__figure > :global(.media-tile) {
+      opacity: 0;
+    }
+  }
+
+  /* Title Section Headline style, in light green: 42px on a 265px tile. */
+  .story-tile__year {
+    color: var(--color-heading);
+    font-size: 16cqi;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--tracking-snug);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .story-tile__caption :global(.node-glyph) {
+    --glyph-size: 10cqi;
+    color: var(--color-node);
+  }
+
+  /* Body Text style: 18px on a 265px tile, 13px at the least. */
+  .story-tile__milestone {
+    font-size: clamp(0.8125rem, 6.8cqi, 1.125rem);
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+    text-box: trim-both cap alphabetic;
   }
 
   .story__actions {

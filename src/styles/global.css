@@ -301,32 +301,3 @@ a.link-underline:focus-visible,
   background-position-x: 0;
   background-size: 100% 1px;
 }
-
-/* --- Photo hover ---------------------------------------------------------------- */
-
-/* Hovering a photo fades a wash of brand blue over it. Put the class on the
-   photo's wrapper: it takes the photo's corners (`--tile-radius`, as MediaTile
-   does) and clips the wash to them. To sweep the wash in from the left instead,
-   like the buttons' fill, animate `transform: scaleX(0 → 1)` from
-   `transform-origin: left` in place of the opacity. */
-.photo-hover {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--tile-radius, var(--radius-card));
-}
-
-.photo-hover::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: color-mix(in srgb, var(--color-blue) 50%, transparent);
-  opacity: 0;
-  transition: opacity var(--duration-hover) ease;
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .photo-hover:hover::after {
-    opacity: 1;
-  }
-}

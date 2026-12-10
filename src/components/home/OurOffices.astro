@@ -1,5 +1,6 @@
 ---
 import { offices } from '../../data/home';
+import { routes } from '../../data/site';
 import MediaTile from '../ui/MediaTile.astro';
 import NodeGlyph from '../ui/NodeGlyph.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -10,25 +11,29 @@ import SectionHeading from '../ui/SectionHeading.astro';
   <ul class="offices__list list-reset">
     {
       offices.map((office) => (
-        <li class="office photo-hover" data-reveal>
-          <MediaTile
-            image={office.image}
-            alt=""
-            width={232}
-            height={167}
-            sizes="(min-width: 77.5em) 163px, (min-width: 60em) calc(15vw - 17px), (min-width: 40em) calc(30.8vw - 25px), calc(46.5vw - 33px)"
-          />
-          <p class="office__label">
-            <NodeGlyph />
-            <span aria-hidden="true">{office.code}</span>
-            <span class="sr-only">{office.name}</span>
-          </p>
+        <li class="office" data-reveal>
+          <a class="office__link" href={routes.contactUs}>
+            <MediaTile
+              image={office.image}
+              alt=""
+              width={232}
+              height={167}
+              sizes="(min-width: 77.5em) 163px, (min-width: 60em) calc(15vw - 17px), (min-width: 40em) calc(30.8vw - 25px), calc(46.5vw - 33px)"
+            />
+            <span class="office__label">
+              <NodeGlyph />
+              <span aria-hidden="true">{office.code}</span>
+              <span class="sr-only">{office.name}</span>
+            </span>
+            <span class="office__cta">
+              Get In Touch<span aria-hidden="true"> →</span>
+            </span>
+          </a>
         </li>
       ))
     }
   </ul>
 </section>
-
 <style>
   /* The mockup has a row of five 232 × 167px tiles, every other one dropped
      37px. With six offices the row keeps its width and the tiles shrink. */
@@ -41,7 +46,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
     flex-wrap: wrap;
     justify-content: center;
     /* Tiles stay the height of their photo. Stretched to the depth of the
-       dropped tiles, the hover wash would hang below the photo. */
+       dropped tiles, the hover tile would hang below the photo. */
     align-items: flex-start;
     gap: var(--gap);
     margin-top: var(--space-stack);
@@ -63,9 +68,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
   .office {
     /* Both uses below resolve % against the list's width. */
     --tile-width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
-    position: relative;
     flex: 0 0 var(--tile-width);
-    isolation: isolate;
   }
 
   /* Dropped by the same share of a tile as in the mockup, at any size. */
@@ -73,39 +76,114 @@ import SectionHeading from '../ui/SectionHeading.astro';
     margin-top: calc(var(--tile-width) * 37 / 232);
   }
 
+  /* Each tile links to Contact Us. Sizes inside are in `cqi`, shares of the
+     tile's width, so the label and the hover text keep their place in the
+     tile from phones up: 18px and 16px type on a 160px tile. */
+  .office__link {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    container-type: inline-size;
+    border-radius: var(--tile-radius);
+    text-decoration: none;
+  }
+
+  .office__link > :global(.media-tile) {
+    transition: opacity var(--duration-accordion) var(--ease-in-out);
+  }
+
   /* Shades the top of the photo so the white label reads on bright skies. */
-  .office::before {
+  .office__link::before {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 1;
+    border-radius: var(--tile-radius);
     background: linear-gradient(rgb(9 23 34 / 0.55), rgb(9 23 34 / 0.3) 40%, rgb(9 23 34 / 0) 70%);
+    transition: opacity var(--duration-accordion) var(--ease-in-out);
+    pointer-events: none;
+  }
+
+  /* The solid tile shown on hover, in the page's colour, as in the mockup. */
+  .office__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--tile-radius);
+    background-color: var(--color-page);
+    transition: opacity var(--duration-accordion) var(--ease-in-out);
     pointer-events: none;
   }
 
   .office__label {
     --glyph-size: 1.6em;
     position: absolute;
-    top: 0.8em;
-    left: 1.3em;
+    top: 9cqi;
+    left: 14.5cqi;
+    z-index: 2;
     display: flex;
     align-items: baseline;
     gap: 0.2em;
-    color: var(--color-white);
-    font-size: clamp(0.9375rem, 0.871rem + 0.282vw, 1.125rem); /* 15 → 18 (mockup: 22) */
+    font-size: clamp(0.8125rem, 11.25cqi, 1.125rem);
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0;
-    /* Keeps the label readable on bright photos. */
-    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
-    /* Above the hover wash. */
-    z-index: 1;
-    transition: translate var(--duration-hover) var(--ease-out);
+    /* The drop shadow (below) keeps the label readable on bright photos. */
+    transition:
+      translate var(--duration-accordion) var(--ease-in-out),
+      color var(--duration-accordion) var(--ease-in-out),
+      filter var(--duration-accordion) var(--ease-in-out);
   }
 
-  /* On hover the name drops a little, as the wash fades over the photo. */
+  .office__cta {
+    position: absolute;
+    top: 45cqi;
+    left: 14.5cqi;
+    z-index: 2;
+    color: var(--color-heading);
+    font-size: clamp(0.75rem, 10cqi, 1rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transition:
+      opacity var(--duration-accordion) var(--ease-in-out),
+      translate var(--duration-accordion) var(--ease-in-out);
+  }
+
+  /* On hover or keyboard focus, as in the mockup: the photo gives way to a
+     solid tile, the label turns green and drops, and "Get In Touch →" fades
+     in under it. The photo fades out rather than staying under the tile,
+     where its light edge would show round the tile's rounded corners.
+     `--lit` is 1 in that state and 0 otherwise; the parts read it. */
   @media (hover: hover) {
-    .office:hover .office__label {
-      translate: 0 0.35em;
+    .office__link:hover {
+      --lit: 1;
     }
+  }
+
+  .office__link:focus-visible {
+    --lit: 1;
+  }
+
+  .office__link > :global(.media-tile),
+  .office__link::before {
+    opacity: calc(1 - var(--lit, 0));
+  }
+
+  .office__link::after,
+  .office__cta {
+    opacity: var(--lit, 0);
+  }
+
+  .office__cta {
+    translate: 0 calc((1 - var(--lit, 0)) * 0.4em);
+  }
+
+  .office__label {
+    translate: 0 calc(var(--lit, 0) * 11cqi);
+    color: color-mix(in srgb, var(--color-accent) calc(var(--lit, 0) * 100%), var(--color-white));
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / calc((1 - var(--lit, 0)) * 0.45)));
   }
 </style>

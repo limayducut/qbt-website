@@ -26,7 +26,7 @@ src/
   assets/photos/         Photos as supplied: story/ for Our Story, offices/ for Our Offices
   data/site.ts           Site name, routes, header links (with their dropdowns), footer links
   data/home.ts           Homepage stats, images, platform cards, offices
-  data/hero-nodes.ts     Positions of the node clusters behind the hero
+  data/hero-nodes.ts     The node clusters behind the hero, and the offices that light up on them
   lib/nodes.ts           Geometry of the node shapes, drawn as SVG
   scripts/reveal.ts      Reveal on scroll, on every page
   scripts/count-up.ts    Figures that count up as they're revealed

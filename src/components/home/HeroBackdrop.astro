@@ -3,51 +3,141 @@
  * The node clusters behind the hero (decorative). Each cluster is an inline
  * SVG built from src/data/hero-nodes.ts, so no image requests and nothing to
  * keep in sync with an exported file.
+ *
+ * It moves, subtly, as the client described: each node slowly dims and
+ * brightens on its own timing, and the offices light up one at a time, their
+ * node turning green with the code beside it. CSS animations only. Readers
+ * who ask for less motion see it still, with one office lit.
  */
-import { heroClusters } from '../../data/hero-nodes';
-import { piecesBounds, piecesPath } from '../../lib/nodes';
+import { heroClusters, heroOffices } from '../../data/hero-nodes';
+import { NODE_SIZE, PAIR_SIZE, piecesBounds, piecesPath, type NodePiece } from '../../lib/nodes';
 
 const ARTBOARD = 1440;
-/** The narrowest desktop layout (60em). Below it the small-screen rules apply. */
-const DESKTOP_MIN = 960;
-/** Room to keep between a cluster and the window edge; a classic scrollbar fits in it. */
-const EDGE = 24;
-/** Window widths that the CSS below hides clusters under. Keep the two in step. */
-const FIT_BREAKPOINTS = [1120, 1200, 1280, 1366, ARTBOARD];
+/** Gap between an office's node and its code, and the code's width per letter (15px SemiBold). */
+const LABEL_GAP = 4;
+const LABEL_LETTER = 10;
+const labelWidth = (code: string) => code.length * LABEL_LETTER;
+
+const extent = (piece: NodePiece) => (piece.shape === 'pair' ? PAIR_SIZE : NODE_SIZE);
+
+/* Every node but the offices' dims to a third and back, once every 4 to 7
+   seconds, each on its own timing. The timings come from a fixed seed, so
+   the pattern is the same on every build. */
+let seed = 20091;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+const twinkle = () => {
+  const half = 2 + random() * 1.5; // one way: dim, or brighten
+  return `--twinkle: ${half.toFixed(2)}s; --twinkle-delay: ${(-random() * 2 * half).toFixed(2)}s`;
+};
 
 const clusters = heroClusters.map((cluster) => {
   const box = piecesBounds(cluster.pieces);
-  // The artboard is centred, so a cluster clears both edges once the window is
-  // twice as wide as its furthest reach from the centre line (label included).
-  const labelWidth = cluster.label ? cluster.label.length * 10 + 4 : 0;
-  const reach = Math.max(ARTBOARD / 2 - box.x, box.x + box.width + labelWidth - ARTBOARD / 2);
-  const needs = 2 * (reach + EDGE);
+  const officePiece = cluster.office ? cluster.pieces[cluster.office.piece] : undefined;
+  // The office's code sits to the right of its node, level with its foot.
+  const label =
+    cluster.office && officePiece
+      ? {
+          code: cluster.office.code,
+          left: officePiece.x - box.x + extent(officePiece) + LABEL_GAP,
+          top: officePiece.y - box.y + extent(officePiece),
+        }
+      : undefined;
+  // On small screens, room beside the cluster for the longest office code.
+  const longest = Math.max(...heroOffices.map(labelWidth));
+  const labelSpace =
+    cluster.showsAllOfficesOnMobile && label ? Math.max(0, label.left + longest - box.width) : 0;
   return {
     ...cluster,
     ...box,
-    d: piecesPath(cluster.pieces, box.x, box.y),
-    fit: needs > DESKTOP_MIN ? FIT_BREAKPOINTS.find((width) => needs <= width) : undefined,
+    label,
+    labelSpace,
+    nodes: cluster.pieces.map((piece, index) => ({
+      d: piecesPath([piece], box.x, box.y),
+      office: index === cluster.office?.piece ? cluster.office.code : undefined,
+    })),
+    /** The cluster's centre, as a share of the artboard's width. */
+    centre: (box.x + box.width / 2) / ARTBOARD,
   };
 });
+
+/* Offices take turns: each fades in over 0.8s, holds, and fades out over 0.8s,
+   4s in all; then the next. A round of five takes 20s. The keyframes depend on
+   the number of offices, so they're written here, from the data. */
+const TURN = 4;
+const FADE = 0.8;
+const ROUND = TURN * heroOffices.length;
+const at = (seconds: number) => `${+((seconds / ROUND) * 100).toFixed(3)}%`;
+const officeKeyframes = `
+  @keyframes hero-office-node {
+    0%, ${at(TURN)}, 100% { color: var(--color-node); }
+    ${at(FADE)}, ${at(TURN - FADE)} { color: var(--color-accent); }
+  }
+  @keyframes hero-office-label {
+    0%, ${at(TURN)}, 100% { opacity: 0; }
+    ${at(FADE)}, ${at(TURN - FADE)} { opacity: 1; }
+  }`;
+/** When an office's turn starts, and whether it's the one lit when still (the first). */
+const officeTurn = (code: string) => {
+  const turn = heroOffices.indexOf(code as (typeof heroOffices)[number]);
+  return `--office-delay: ${turn * TURN}s; --still: ${turn === 0 ? 1 : 0}`;
+};
 ---
 
-<div class="hero-backdrop" aria-hidden="true">
+<div class="hero-backdrop" aria-hidden="true" style={`--office-round: ${ROUND}s`} data-hero-backdrop>
   {
     clusters.map((cluster) => (
       <div
-        class:list={['hero-cluster', { 'hero-cluster--accent': cluster.tone === 'accent' }]}
-        style={`--x: ${cluster.x}px; --y: ${cluster.y}px`}
-        data-fit={cluster.fit}
+        class="hero-cluster"
+        style={`--centre: ${cluster.centre.toFixed(4)}; --y: ${cluster.y}px; --label-space: ${cluster.labelSpace}px`}
         data-mobile={cluster.mobile}
+        data-all-offices={cluster.showsAllOfficesOnMobile ? '' : undefined}
       >
         <svg width={cluster.width} height={cluster.height} viewBox={`0 0 ${cluster.width} ${cluster.height}`}>
-          <path d={cluster.d} fill="currentColor" />
+          {cluster.nodes.map((node) =>
+            node.office ? (
+              <path class="hero-node hero-node--office" d={node.d} fill="currentColor" style={officeTurn(node.office)} />
+            ) : (
+              <path class="hero-node hero-node--twinkle" d={node.d} fill="currentColor" style={twinkle()} />
+            ),
+          )}
         </svg>
-        {cluster.label && <span class="hero-cluster__label">{cluster.label}</span>}
+        {cluster.label && (
+          <span
+            class="hero-office-label"
+            style={`left: ${cluster.label.left}px; top: ${cluster.label.top}px; ${officeTurn(cluster.label.code)}`}
+          >
+            {cluster.label.code}
+          </span>
+        )}
+        {cluster.label && cluster.showsAllOfficesOnMobile && (
+          <span
+            class="hero-office-label hero-office-label--all"
+            style={`left: ${cluster.label.left}px; top: ${cluster.label.top}px`}
+          >
+            {heroOffices.map((code) => (
+              <span style={officeTurn(code)}>{code}</span>
+            ))}
+          </span>
+        )}
       </div>
     ))
   }
 </div>
+
+<style is:inline set:html={officeKeyframes}></style>
+
+<script>
+  // Rest the animations while the hero is out of view.
+  const backdrop = document.querySelector<HTMLElement>('[data-hero-backdrop]');
+  if (backdrop && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => backdrop.toggleAttribute('data-paused', !entry.isIntersecting)).observe(
+      backdrop,
+    );
+  }
+</script>
 
 <style>
   .hero-backdrop {
@@ -59,59 +149,73 @@ const clusters = heroClusters.map((cluster) => {
     pointer-events: none;
   }
 
+  /* The clusters sit on a 1440px artboard centred on the hero, `--y` from its
+     top. Narrower windows narrow the artboard: the clusters keep their size
+     and move in, each centred at the same share of its width (`--centre`),
+     so they all stay on screen. */
   .hero-cluster {
+    --artboard: min(100%, 1440px);
     position: absolute;
-    /* Place on a 1440px artboard centred on the hero. */
     top: var(--y);
-    left: calc(50% - 720px + var(--x));
-    display: flex;
-    align-items: flex-end;
-    gap: 4px;
+    left: calc((100% - var(--artboard)) / 2 + var(--centre) * var(--artboard));
+    translate: -50% 0;
     color: var(--color-node);
   }
 
-  .hero-cluster--accent {
-    color: var(--color-accent);
+  /* Still, and between turns, an office is a plain node, but for the one lit
+     when still (`--still`, the first office): green, with its code. */
+  .hero-node--office {
+    color: color-mix(in srgb, var(--color-accent) calc(var(--still, 0) * 100%), var(--color-node));
   }
 
-  .hero-cluster__label {
-    margin-bottom: 1px;
+  /* The office's code, to the right of its node and level with its foot. */
+  .hero-office-label {
+    position: absolute;
+    translate: 0 -100%;
+    margin-top: -1px;
+    color: var(--color-accent);
     font-size: 15px;
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0;
+    white-space: nowrap;
+    opacity: var(--still, 0);
   }
 
-  /* Desktops narrower than the artboard crop its sides. Rather than show a
-     cluster cut off, hide it below the window width it needs (`data-fit`,
-     worked out above). Pixels, because the clusters are placed in pixels. */
-  @media (60em <= width < 1120px) {
-    .hero-cluster[data-fit='1120'] {
-      display: none;
+  /* Small screens: every office's code in one place, in turn. */
+  .hero-office-label--all {
+    display: none;
+    opacity: 1;
+  }
+
+  .hero-office-label--all > span {
+    grid-area: 1 / 1;
+    opacity: var(--still, 0);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .hero-node--twinkle {
+      animation: hero-twinkle var(--twinkle) ease-in-out var(--twinkle-delay) infinite alternate;
+    }
+
+    /* The office keyframes are written above, from the number of offices. */
+    .hero-node--office {
+      animation: hero-office-node var(--office-round) ease-in-out var(--office-delay) infinite;
+    }
+
+    .hero-office-label:not(.hero-office-label--all),
+    .hero-office-label--all > span {
+      animation: hero-office-label var(--office-round) ease-in-out var(--office-delay) infinite;
+    }
+
+    .hero-backdrop[data-paused] * {
+      animation-play-state: paused;
     }
   }
 
-  @media (60em <= width < 1200px) {
-    .hero-cluster[data-fit='1200'] {
-      display: none;
-    }
-  }
-
-  @media (60em <= width < 1280px) {
-    .hero-cluster[data-fit='1280'] {
-      display: none;
-    }
-  }
-
-  @media (60em <= width < 1366px) {
-    .hero-cluster[data-fit='1366'] {
-      display: none;
-    }
-  }
-
-  @media (60em <= width < 1440px) {
-    .hero-cluster[data-fit='1440'] {
-      display: none;
+  @keyframes hero-twinkle {
+    to {
+      opacity: 0.35;
     }
   }
 
@@ -124,6 +228,7 @@ const clusters = heroClusters.map((cluster) => {
     .hero-cluster[data-mobile] {
       top: auto;
       left: auto;
+      translate: none;
     }
 
     .hero-cluster[data-mobile^='top'] {
@@ -138,8 +243,28 @@ const clusters = heroClusters.map((cluster) => {
       left: var(--gutter);
     }
 
+    /* Leaves room on the right for an office code (`--label-space`). */
     .hero-cluster[data-mobile$='end'] {
-      right: var(--gutter);
+      right: calc(var(--gutter) + var(--label-space));
+    }
+
+    /* One cluster shows every office: its node stays green and the codes take
+       turns beside it. Elsewhere an office's node is a plain node. */
+    .hero-cluster .hero-node--office {
+      animation: none;
+      color: var(--color-node);
+    }
+
+    .hero-cluster .hero-office-label:not(.hero-office-label--all) {
+      display: none;
+    }
+
+    .hero-cluster[data-all-offices] .hero-node--office {
+      color: var(--color-accent);
+    }
+
+    .hero-cluster[data-all-offices] .hero-office-label--all {
+      display: grid;
     }
   }
 </style>

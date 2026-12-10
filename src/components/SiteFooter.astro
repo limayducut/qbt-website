@@ -29,11 +29,12 @@ const pathname = Astro.url.pathname;
 </footer>
 
 <style>
-  /* Navigation & Footer: 5pt Medium, 0 tracking, lines 25px apart. */
+  /* Set small, like legal copy, at the client's request: 12px at every
+     width, rather than the brand sheet's Navigation & Footer size. */
   .site-footer {
     padding-block: var(--space-section) clamp(4rem, 2.063rem + 8.263vw, 9.5rem); /* bottom 64 → 152 */
     color: var(--color-accent);
-    font-size: var(--fs-small);
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: 0;
@@ -54,8 +55,9 @@ const pathname = Astro.url.pathname;
   }
 
   /* Dashes between the links only once they all fit on one line: on a wrapped
-     line a dash would lead. The line then follows the copyright directly. */
-  @media (min-width: 90em) {
+     line a dash would lead (they need about 800px, which fits from 896px).
+     The line then follows the copyright directly. */
+  @media (min-width: 56em) {
     .site-footer__links {
       flex-wrap: nowrap;
       gap: 0;

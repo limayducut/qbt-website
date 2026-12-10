@@ -292,6 +292,12 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
     color: var(--color-heading);
   }
 
+  /* In the dropdown the underline swipes in more slowly than elsewhere
+     (0.35s rather than 0.2s), as the client asked. */
+  .site-nav__link--sub .link-underline {
+    transition-duration: 0.35s;
+  }
+
   /* From 60em the links sit in a row. "About Us" opens a dropdown below it. */
   @media (min-width: 60em) {
     .site-nav__item {

@@ -101,7 +101,8 @@ const { variant = 'solid', class: className, ...attrs } = Astro.props;
   .button--text {
     /* The arrow keeps pace with the underline. */
     --button-duration: var(--duration-hover);
-    --underline-offset: 0.3em;
+    /* The underline keeps the default offset (0.55em below the baseline),
+       the same as in the header's dropdown. */
     color: var(--color-heading);
     font-size: var(--fs-small);
     font-weight: 500;

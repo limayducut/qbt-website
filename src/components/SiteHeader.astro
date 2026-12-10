@@ -188,7 +188,7 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
 <style>
   .site-header {
     /* The mark's tail hangs below the row, so the text centres on the ring. */
-    --logo-height: clamp(2.25rem, 1.893rem + 1.786vw, 3.5rem); /* 36 → 56 */
+    --logo-height: clamp(2.25rem, 2.074rem + 0.751vw, 2.75rem); /* 36 → 44 (mockup: 56) */
     --header-space: clamp(1.25rem, 0.634rem + 2.629vw, 3rem); /* 20 → 48 above the row */
     --header-gap: clamp(0.75rem, 0.662rem + 0.376vw, 1rem); /* 12 → 16 above and below it once stuck */
     /* Scrolls with the page until only `--header-gap` of the space above the
@@ -253,7 +253,7 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
   }
 
   .brand__name {
-    font-size: clamp(0.875rem, 0.661rem + 1.071vw, 1.625rem); /* 14 → 26 */
+    font-size: clamp(0.875rem, 0.743rem + 0.563vw, 1.25rem); /* 14 → 20 (mockup: 26) */
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: 0;
@@ -264,7 +264,7 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
 
   .site-nav__list {
     display: flex;
-    gap: clamp(2.5rem, -1rem + 5.833vw, 4.25rem); /* 40 → 68 between 960 and 1440 */
+    gap: clamp(2rem, 0rem + 3.333vw, 3rem); /* 32 → 48 between 960 and 1440 (mockup: 68) */
   }
 
   /* Navigation & Footer: 5pt Medium, 0 tracking */
@@ -308,7 +308,7 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
 
     /* The links light up in a dark pill, in green, instead of taking the
        underline: while hovered or focused, while their dropdown is open, and
-       on their own page. 127 × 34px around "About Us" at 1440px. */
+       on their own page. 127 × 34px around "About Us" in the mockup. */
     .site-nav__item > .site-nav__link {
       position: relative;
       isolation: isolate;
@@ -366,7 +366,7 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
     /* The panel opens like an accordion, unrolling downward from under the
        pill; then its links fade in one after another. Closed, it's clipped
        away but stays in the page, so screen readers still list its links.
-       145 × 155px at 1440px, its text in line with the pill's. */
+       145 × 155px in the mockup, its text in line with the pill's. */
     .site-nav__submenu {
       position: absolute;
       top: calc(100% + 0.35em);
@@ -387,7 +387,7 @@ const current = (href: string) => (isCurrentPage(href, pathname) ? 'page' : unde
       transition-delay: calc(var(--open, 0) * (60ms + var(--i, 0) * 50ms));
     }
 
-    /* Rows 46px apart at 1440px. */
+    /* Rows 46px apart in the mockup. */
     .site-nav__link--sub {
       padding-block: 0.525em;
     }

@@ -21,7 +21,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
             alt={media.alt}
             width={429}
             height={327}
-            sizes="(min-width: 90em) 429px, (min-width: 40em) calc(30.5vw - 11px), calc(46.5vw - 13px)"
+            sizes="(min-width: 77.5em) 364px, (min-width: 40em) calc(30.8vw - 15px), calc(46.9vw - 18px)"
           />
         </li>
       ))
@@ -65,9 +65,8 @@ import SectionHeading from '../ui/SectionHeading.astro';
     grid-column: 2 / span 2;
   }
 
-  /* From 640px, all the tiles share one row, every other one dropped: three
-     429 × 327px tiles at 1440px (the mockup's tile shape), the middle one 40px
-     lower. */
+  /* From 640px, all the tiles share one row, every other one dropped 40px
+     at most. Tiles keep the mockup's 429 × 327px shape. */
   @media (min-width: 40em) {
     .story__gallery {
       grid-template-columns: none;

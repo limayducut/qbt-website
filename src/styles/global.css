@@ -1,13 +1,16 @@
 /* ==========================================================================
    Quantbot: global styles and design tokens
 
-   Colours and type come from the brand sheet. Its type sizes are in pt and
-   map to CSS at 4px/pt (23pt → 92px, 14pt → 56px, …). Fluid values scale
-   between a 375px and a 1440px viewport and equal the mockup at 1440px.
+   Colours and type come from the brand sheet. Its type sizes are in pt;
+   the mockup set them at 4px/pt (23pt → 92px, 14pt → 56px, …). Following
+   the client's review, the site sets type about three quarters of that
+   size, in a narrower column (1140px rather than 1340px), with the spacing
+   reduced in step. Fluid values scale between a 375px and a 1440px
+   viewport; each comment gives the two ends.
 
    Text styles trim their line boxes to cap height and baseline
    (`text-box`), the way the mockup was measured, so spacing tokens are
-   the gaps measured in it: 80px between sections, 62px inside them.
+   gaps between text, not between line boxes.
    ========================================================================== */
 
 :root {
@@ -29,32 +32,32 @@
 
   /* Type: Miranda Sans, loaded by <Font> in BaseLayout */
   --font-sans: var(--font-miranda-sans), sans-serif;
-  --fs-display: clamp(2.5rem, 1.356rem + 4.883vw, 5.75rem);
-  /* 40 → 92 */
-  --fs-heading: clamp(2rem, 1.472rem + 2.254vw, 3.5rem);
-  /* 32 → 56 */
-  --fs-subhead: clamp(1.5rem, 1.324rem + 0.751vw, 2rem);
-  /* 24 → 32 */
-  --fs-body: clamp(1.125rem, 0.993rem + 0.563vw, 1.5rem);
-  /* 18 → 24 */
-  --fs-small: clamp(1rem, 0.912rem + 0.376vw, 1.25rem);
-  /* 16 → 20 */
+  --fs-display: clamp(2.375rem, 1.715rem + 2.817vw, 4.25rem);
+  /* 38 → 68 (mockup: 92) */
+  --fs-heading: clamp(1.75rem, 1.442rem + 1.315vw, 2.625rem);
+  /* 28 → 42 (mockup: 56) */
+  --fs-subhead: clamp(1.25rem, 1.162rem + 0.376vw, 1.5rem);
+  /* 20 → 24 (mockup: 32) */
+  --fs-body: clamp(1rem, 0.956rem + 0.188vw, 1.125rem);
+  /* 16 → 18 (mockup: 24) */
+  --fs-small: clamp(0.875rem, 0.853rem + 0.094vw, 0.9375rem);
+  /* 14 → 15 (mockup: 20) */
   --tracking-tight: -0.025em;
   --tracking-snug: -0.01em;
 
   /* Layout */
-  --container: 83.75rem;
-  /* 1340px */
-  --gutter: clamp(1.25rem, 0.59rem + 2.817vw, 3.125rem);
-  /* 20 → 50 */
-  --space-section: clamp(3rem, 2.296rem + 3.005vw, 5rem);
-  /* 48 → 80 */
-  --space-stack: clamp(2.25rem, 1.678rem + 2.441vw, 3.875rem);
-  /* 36 → 62 */
-  --space-panel-x: clamp(1.25rem, 0.59rem + 2.817vw, 3.125rem);
-  /* 20 → 50 */
-  --space-card: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem);
-  /* 24 → 40 */
+  --container: 71.25rem;
+  /* 1140px (mockup: 1340), so 150px each side at 1440 */
+  --gutter: clamp(1.5rem, 0.928rem + 2.441vw, 3.125rem);
+  /* 24 → 50 */
+  --space-section: clamp(2.5rem, 1.972rem + 2.254vw, 4rem);
+  /* 40 → 64 between sections (mockup: 80) */
+  --space-stack: clamp(1.75rem, 1.398rem + 1.502vw, 2.75rem);
+  /* 28 → 44 inside them (mockup: 62) */
+  --space-panel-x: clamp(1.25rem, 0.81rem + 1.878vw, 2.5rem);
+  /* 20 → 40 */
+  --space-card: clamp(1.25rem, 0.986rem + 1.127vw, 2rem);
+  /* 20 → 32 */
   --radius-panel: clamp(1.75rem, 1.266rem + 2.066vw, 3.125rem);
   /* 28 → 50 */
   --radius-card: clamp(1.25rem, 0.942rem + 1.315vw, 2.125rem);
@@ -196,7 +199,7 @@ p {
 
 /* --- Layout helpers ------------------------------------------------------- */
 
-/* Top-level page sections sit 80px apart, the rhythm used throughout the design. */
+/* Top-level page sections sit `--space-section` apart, the rhythm used throughout the design. */
 main>*+* {
   margin-block-start: var(--space-section);
 }

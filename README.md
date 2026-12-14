@@ -21,7 +21,7 @@ Requires Node 22.23.4 or later.
 ```text
 public/                  Favicons
 src/
-  assets/brand/          Logo mark, cropped from Quantbot-Logo.png (as supplied) with a transparent margin
+  assets/brand/          Logo mark, cropped from the supplied logo with a transparent margin
   assets/fonts/          Miranda Sans as WOFF2, registered in astro.config.mjs, and the supplied TTFs they came from
   assets/photos/         Photos as supplied: story/ for Our Story, offices/ for Our Offices
   data/site.ts           Site name, routes, header links (with their dropdowns), footer links

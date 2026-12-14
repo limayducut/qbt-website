@@ -6,8 +6,10 @@
  *
  * It moves, subtly, as the client described: each node slowly dims and
  * brightens on its own timing, and the offices light up one at a time, their
- * node turning green with the code beside it. CSS animations only. Readers
- * who ask for less motion see it still, with one office lit.
+ * node turning green with the code beside it. On small screens, where only a
+ * few clusters show, the offices take their turns on those instead. CSS
+ * animations only. Readers who ask for less motion see it still, with one
+ * office lit.
  */
 import { heroClusters, heroOffices } from '../../data/hero-nodes';
 import { NODE_SIZE, PAIR_SIZE, piecesBounds, piecesPath, type NodePiece } from '../../lib/nodes';
@@ -33,35 +35,13 @@ const twinkle = () => {
   return `--twinkle: ${half.toFixed(2)}s; --twinkle-delay: ${(-random() * 2 * half).toFixed(2)}s`;
 };
 
-const clusters = heroClusters.map((cluster) => {
-  const box = piecesBounds(cluster.pieces);
-  const officePiece = cluster.office ? cluster.pieces[cluster.office.piece] : undefined;
-  // The office's code sits to the right of its node, level with its foot.
-  const label =
-    cluster.office && officePiece
-      ? {
-          code: cluster.office.code,
-          left: officePiece.x - box.x + extent(officePiece) + LABEL_GAP,
-          top: officePiece.y - box.y + extent(officePiece),
-        }
-      : undefined;
-  // On small screens, room beside the cluster for the longest office code.
-  const longest = Math.max(...heroOffices.map(labelWidth));
-  const labelSpace =
-    cluster.showsAllOfficesOnMobile && label ? Math.max(0, label.left + longest - box.width) : 0;
-  return {
-    ...cluster,
-    ...box,
-    label,
-    labelSpace,
-    nodes: cluster.pieces.map((piece, index) => ({
-      d: piecesPath([piece], box.x, box.y),
-      office: index === cluster.office?.piece ? cluster.office.code : undefined,
-    })),
-    /** The cluster's centre, as a share of the artboard's width. */
-    centre: (box.x + box.width / 2) / ARTBOARD,
-  };
-});
+/* Every office takes its turn on exactly one of the small-screen clusters. */
+const mobileCodes = heroClusters.flatMap((cluster) => cluster.mobileOffices?.codes ?? []);
+for (const code of heroOffices) {
+  if (mobileCodes.filter((mobileCode) => mobileCode === code).length !== 1) {
+    throw new Error(`hero-nodes: ${code} must be on exactly one cluster's mobileOffices`);
+  }
+}
 
 /* Offices take turns: each fades in over 0.8s, holds, and fades out over 0.8s,
    4s in all; then the next. A round of five takes 20s. The keyframes depend on
@@ -70,20 +50,80 @@ const TURN = 4;
 const FADE = 0.8;
 const ROUND = TURN * heroOffices.length;
 const at = (seconds: number) => `${+((seconds / ROUND) * 100).toFixed(3)}%`;
-const officeKeyframes = `
-  @keyframes hero-office-node {
-    0%, ${at(TURN)}, 100% { color: var(--color-node); }
-    ${at(FADE)}, ${at(TURN - FADE)} { color: var(--color-accent); }
-  }
-  @keyframes hero-office-label {
-    0%, ${at(TURN)}, 100% { opacity: 0; }
-    ${at(FADE)}, ${at(TURN - FADE)} { opacity: 1; }
+const turnOf = (code: string) => heroOffices.indexOf(code as (typeof heroOffices)[number]);
+/** A node that's green during the given turns of a round, and plain otherwise. */
+const litKeyframes = (name: string, turns: number[]) => `
+  @keyframes ${name} {
+    0%, 100% { color: var(--color-node); }
+    ${turns
+      .map(
+        (turn) => `${at(turn * TURN)}, ${at((turn + 1) * TURN)} { color: var(--color-node); }
+    ${at(turn * TURN + FADE)}, ${at((turn + 1) * TURN - FADE)} { color: var(--color-accent); }`,
+      )
+      .join('\n    ')}
   }`;
 /** When an office's turn starts, and whether it's the one lit when still (the first). */
 const officeTurn = (code: string) => {
-  const turn = heroOffices.indexOf(code as (typeof heroOffices)[number]);
+  const turn = turnOf(code);
   return `--office-delay: ${turn * TURN}s; --still: ${turn === 0 ? 1 : 0}`;
 };
+
+/** Where an office's code sits: to the right of its node, level with its foot. */
+const labelAt = (piece: NodePiece, box: { x: number; y: number }) => ({
+  left: piece.x - box.x + extent(piece) + LABEL_GAP,
+  top: piece.y - box.y + extent(piece),
+});
+
+let mobileIndex = 0;
+const clusters = heroClusters.map((cluster) => {
+  const box = piecesBounds(cluster.pieces);
+  const label = cluster.office
+    ? { code: cluster.office.code, ...labelAt(cluster.pieces[cluster.office.piece], box) }
+    : undefined;
+  // On small screens: the offices taking turns here, and their node's own keyframes.
+  const mobileLit = cluster.mobileOffices
+    ? {
+        ...cluster.mobileOffices,
+        ...labelAt(cluster.pieces[cluster.mobileOffices.piece], box),
+        keyframes: `hero-mobile-node-${mobileIndex++}`,
+        turns: cluster.mobileOffices.codes.map(turnOf),
+      }
+    : undefined;
+  // Room beside the cluster for its longest code, kept free on small screens.
+  const labelSpace = mobileLit
+    ? Math.max(0, mobileLit.left + Math.max(...mobileLit.codes.map(labelWidth)) - box.width)
+    : 0;
+  return {
+    ...cluster,
+    ...box,
+    label,
+    mobileLit,
+    labelSpace,
+    nodes: cluster.pieces.map((piece, index) => ({
+      d: piecesPath([piece], box.x, box.y),
+      office: index === cluster.office?.piece ? cluster.office.code : undefined,
+      mobileOffice: index === mobileLit?.piece ? mobileLit : undefined,
+    })),
+    /** The cluster's centre, as a share of the artboard's width. */
+    centre: (box.x + box.width / 2) / ARTBOARD,
+  };
+});
+
+const officeKeyframes = [
+  litKeyframes('hero-office-node', [0]),
+  ...clusters.flatMap((cluster) =>
+    cluster.mobileLit ? [litKeyframes(cluster.mobileLit.keyframes, cluster.mobileLit.turns)] : [],
+  ),
+  `
+  @keyframes hero-office-label {
+    0%, ${at(TURN)}, 100% { opacity: 0; }
+    ${at(FADE)}, ${at(TURN - FADE)} { opacity: 1; }
+  }`,
+].join('');
+
+/** On small screens, the keyframes a node lights up by, and whether it's lit when still. */
+const mobileTurns = (mobile: { keyframes: string; turns: number[] }) =>
+  `; --mobile-node: ${mobile.keyframes}; --mobile-still: ${mobile.turns.includes(0) ? 1 : 0}`;
 ---
 
 <div class="hero-backdrop" aria-hidden="true" style={`--office-round: ${ROUND}s`} data-hero-backdrop>
@@ -93,16 +133,24 @@ const officeTurn = (code: string) => {
         class="hero-cluster"
         style={`--centre: ${cluster.centre.toFixed(4)}; --y: ${cluster.y}px; --label-space: ${cluster.labelSpace}px`}
         data-mobile={cluster.mobile}
-        data-all-offices={cluster.showsAllOfficesOnMobile ? '' : undefined}
+        data-tablet={cluster.tablet}
       >
         <svg width={cluster.width} height={cluster.height} viewBox={`0 0 ${cluster.width} ${cluster.height}`}>
-          {cluster.nodes.map((node) =>
-            node.office ? (
-              <path class="hero-node hero-node--office" d={node.d} fill="currentColor" style={officeTurn(node.office)} />
-            ) : (
-              <path class="hero-node hero-node--twinkle" d={node.d} fill="currentColor" style={twinkle()} />
-            ),
-          )}
+          {cluster.nodes.map((node) => (
+            <path
+              class:list={[
+                'hero-node',
+                node.office ? 'hero-node--office' : 'hero-node--twinkle',
+                node.mobileOffice && 'hero-node--mobile-office',
+              ]}
+              d={node.d}
+              fill="currentColor"
+              style={
+                (node.office ? officeTurn(node.office) : twinkle()) +
+                (node.mobileOffice ? mobileTurns(node.mobileOffice) : '')
+              }
+            />
+          ))}
         </svg>
         {cluster.label && (
           <span
@@ -112,12 +160,12 @@ const officeTurn = (code: string) => {
             {cluster.label.code}
           </span>
         )}
-        {cluster.label && cluster.showsAllOfficesOnMobile && (
+        {cluster.mobileLit && (
           <span
-            class="hero-office-label hero-office-label--all"
-            style={`left: ${cluster.label.left}px; top: ${cluster.label.top}px`}
+            class="hero-office-label hero-office-label--mobile"
+            style={`left: ${cluster.mobileLit.left}px; top: ${cluster.mobileLit.top}px`}
           >
-            {heroOffices.map((code) => (
+            {cluster.mobileLit.codes.map((code) => (
               <span style={officeTurn(code)}>{code}</span>
             ))}
           </span>
@@ -182,13 +230,13 @@ const officeTurn = (code: string) => {
     opacity: var(--still, 0);
   }
 
-  /* Small screens: every office's code in one place, in turn. */
-  .hero-office-label--all {
+  /* Small screens: the codes of the offices that take their turn here, stacked. */
+  .hero-office-label--mobile {
     display: none;
     opacity: 1;
   }
 
-  .hero-office-label--all > span {
+  .hero-office-label--mobile > span {
     grid-area: 1 / 1;
     opacity: var(--still, 0);
   }
@@ -203,13 +251,9 @@ const officeTurn = (code: string) => {
       animation: hero-office-node var(--office-round) ease-in-out var(--office-delay) infinite;
     }
 
-    .hero-office-label:not(.hero-office-label--all),
-    .hero-office-label--all > span {
+    .hero-office-label:not(.hero-office-label--mobile),
+    .hero-office-label--mobile > span {
       animation: hero-office-label var(--office-round) ease-in-out var(--office-delay) infinite;
-    }
-
-    .hero-backdrop[data-paused] * {
-      animation-play-state: paused;
     }
   }
 
@@ -219,16 +263,30 @@ const officeTurn = (code: string) => {
     }
   }
 
-  /* Small screens: keep a few clusters and pin them to the hero's corners. */
+  /* Small screens: keep a few clusters and pin them to the hero's corners,
+     and on tablets two more beside the headline. */
   @media (width < 60em) {
-    .hero-cluster:not([data-mobile]) {
+    .hero-cluster:not([data-mobile], [data-tablet]) {
       display: none;
     }
 
-    .hero-cluster[data-mobile] {
+    .hero-cluster[data-mobile],
+    .hero-cluster[data-tablet] {
       top: auto;
       left: auto;
       translate: none;
+    }
+
+    /* Level with the headline's top: the hero's 5rem top padding. */
+    .hero-cluster[data-tablet='start'] {
+      top: 5rem;
+      left: var(--gutter);
+    }
+
+    /* A little lower, clear of the corner cluster above it. */
+    .hero-cluster[data-tablet='end'] {
+      top: 6rem;
+      right: var(--gutter);
     }
 
     .hero-cluster[data-mobile^='top'] {
@@ -248,23 +306,46 @@ const officeTurn = (code: string) => {
       right: calc(var(--gutter) + var(--label-space));
     }
 
-    /* One cluster shows every office: its node stays green and the codes take
-       turns beside it. Elsewhere an office's node is a plain node. */
+    /* The offices take their turns on these clusters instead (`mobileOffices`
+       in the data), so the desktop office nodes and codes go plain. */
     .hero-cluster .hero-node--office {
       animation: none;
       color: var(--color-node);
     }
 
-    .hero-cluster .hero-office-label:not(.hero-office-label--all) {
+    .hero-cluster .hero-office-label:not(.hero-office-label--mobile) {
       display: none;
     }
 
-    .hero-cluster[data-all-offices] .hero-node--office {
-      color: var(--color-accent);
+    /* Green when still if it holds the office lit when still (`--mobile-still`). */
+    .hero-cluster .hero-node--mobile-office {
+      color: color-mix(in srgb, var(--color-accent) calc(var(--mobile-still, 0) * 100%), var(--color-node));
     }
 
-    .hero-cluster[data-all-offices] .hero-office-label--all {
+    .hero-cluster .hero-office-label--mobile {
       display: grid;
     }
+  }
+
+  /* Below 768px the headline leaves no room at its sides. */
+  @media (width < 48em) {
+    .hero-cluster[data-tablet] {
+      display: none;
+    }
+  }
+
+  /* Lights up in each of its offices' turns, by keyframes written above. */
+  @media screen and (width < 60em) and (prefers-reduced-motion: no-preference) {
+    .hero-cluster .hero-node--mobile-office {
+      animation: var(--mobile-node) var(--office-round) ease-in-out infinite;
+    }
+  }
+
+  /* Rests every animation while the hero is out of view. Keep it last: each
+     `animation` shorthand above resets the play state, and the later rule
+     wins, so a pause placed earlier would leave some nodes running and
+     out of step with their codes. */
+  .hero-backdrop[data-paused] * {
+    animation-play-state: paused;
   }
 </style>

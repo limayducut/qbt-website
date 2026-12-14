@@ -9,7 +9,10 @@ import type { NodePiece } from '../lib/nodes';
  * size and their place relative to the headline.
  *
  * Small screens keep only the clusters with `mobile` set, pinned to a corner
- * of the hero.
+ * of the hero. The offices take their turns there instead, spread over those
+ * clusters (`mobileOffices`), so each lights up in a different corner from
+ * the one before. Tablets also keep the clusters with `tablet` set, beside
+ * the headline.
  *
  * The nodes slowly dim and brighten, and the offices light up one at a time,
  * each on a node in the cluster nearest its place on a world map: the
@@ -20,9 +23,14 @@ export interface HeroCluster {
   /** An office that lights up on one of the pieces: its code, and the piece's index. */
   office?: { code: HeroOffice; piece: number };
   mobile?: 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
-  /** On small screens, where most clusters are hidden, this cluster's office
-      node stays lit and every office's code takes its turn beside it. */
-  showsAllOfficesOnMobile?: boolean;
+  /** On small screens, where most clusters are hidden: the offices that take
+      their turn on this cluster instead, and the piece they light up. Every
+      office goes on exactly one cluster. */
+  mobileOffices?: { codes: HeroOffice[]; piece: number };
+  /** On tablets (768 to 959px), where the headline leaves room at its sides:
+      shown beside it, at the start or end of the hero. The larger cluster
+      goes at the start, where no corner cluster sits above it. */
+  tablet?: 'start' | 'end';
 }
 
 /** The offices that light up, in turn, in this order. */
@@ -41,19 +49,25 @@ export const heroClusters: HeroCluster[] = [
   // Upper left: New York
   { pieces: [pair(145, 154), pair(205, 209), square(164, 227), pair(186, 228)], office: { code: 'NYC', piece: 1 } },
   // Upper right: Hong Kong
-  { pieces: [pair(1054, 159), square(1092, 159)], office: { code: 'HK', piece: 0 }, mobile: 'top-end' },
+  {
+    pieces: [pair(1054, 159), square(1092, 159)],
+    office: { code: 'HK', piece: 0 },
+    mobile: 'top-end',
+    mobileOffices: { codes: ['NYC', 'SGP'], piece: 0 },
+  },
   // Miami, the office lit in the mockup
   {
     pieces: [pair(152, 404)],
     office: { code: 'MIA', piece: 0 },
     mobile: 'bottom-end',
-    showsAllOfficesOnMobile: true,
+    mobileOffices: { codes: ['MIA', 'HK'], piece: 0 },
   },
   // Far left
-  { pieces: [pair(62, 422), square(99, 423), pair(80, 463)] },
+  { pieces: [pair(62, 422), square(99, 423), pair(80, 463)], tablet: 'end' },
   // Far right
   {
     pieces: [pair(1244, 369), square(1281, 369), square(1263, 410), pair(1285, 410), pair(1324, 428)],
+    tablet: 'start',
   },
   // Lower left
   { pieces: [pair(221, 566), square(259, 566), square(322, 584), pair(300, 607), square(222, 626)] },
@@ -63,5 +77,9 @@ export const heroClusters: HeroCluster[] = [
     office: { code: 'SGP', piece: 2 },
   },
   // Below the buttons, centre
-  { pieces: [pair(790, 741), square(827, 741)], mobile: 'bottom-start' },
+  {
+    pieces: [pair(790, 741), square(827, 741)],
+    mobile: 'bottom-start',
+    mobileOffices: { codes: ['LDN'], piece: 0 },
+  },
 ];

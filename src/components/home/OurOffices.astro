@@ -18,7 +18,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
               alt=""
               width={232}
               height={167}
-              sizes="(min-width: 77.5em) 163px, (min-width: 60em) calc(15vw - 17px), (min-width: 40em) calc(30.8vw - 25px), calc(46.5vw - 33px)"
+              sizes="(min-width: 77.5em) 199px, (min-width: 60em) calc(17.7vw - 19px), (min-width: 40em) calc(30.8vw - 25px), calc(46.5vw - 33px)"
             />
             <span class="office__label">
               <NodeGlyph />
@@ -36,7 +36,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
 </section>
 <style>
   /* The mockup has a row of five 232 × 167px tiles, every other one dropped
-     37px. With six offices the row keeps its width and the tiles shrink. */
+     37px. The tiles shrink to fit the row. */
   .offices__list {
     --columns: 2;
     --gap: clamp(0.75rem, 0.574rem + 0.751vw, 1.25rem); /* 12 → 20 */
@@ -61,7 +61,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
   /* One row from the desktop layout up. */
   @media (min-width: 60em) {
     .offices__list {
-      --columns: 6;
+      --columns: 5;
     }
   }
 

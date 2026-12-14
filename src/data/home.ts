@@ -3,12 +3,11 @@
  * the repeated items (stats, images, cards, offices) live here.
  */
 import type { ImageMetadata } from 'astro';
-import connecticut from '../assets/photos/offices/CT.png';
 import hongKong from '../assets/photos/offices/HK.png';
 import london from '../assets/photos/offices/LDN.png';
 import miami from '../assets/photos/offices/MIA.png';
-import newJersey from '../assets/photos/offices/NJ.png';
 import newYork from '../assets/photos/offices/NYC.png';
+import singapore from '../assets/photos/offices/SG.png';
 import storyPhoto1 from '../assets/photos/story/quantbot-01.jpg';
 import storyPhoto2 from '../assets/photos/story/quantbot-02.jpg';
 import storyPhoto3 from '../assets/photos/story/quantbot-03.jpg';
@@ -106,6 +105,5 @@ export const offices: Office[] = [
   { code: 'LDN', name: 'London', image: london },
   { code: 'HK', name: 'Hong Kong', image: hongKong },
   { code: 'MIA', name: 'Miami', image: miami },
-  { code: 'NJ', name: 'New Jersey', image: newJersey },
-  { code: 'CT', name: 'Connecticut', image: connecticut },
+  { code: 'SG', name: 'Singapore', image: singapore },
 ];
